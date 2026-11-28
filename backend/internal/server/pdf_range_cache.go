@@ -95,11 +95,22 @@ func (c *pdfRangeCache) Put(key pdfRangeCacheKey, payload []byte) bool {
 		c.mu.Unlock()
 		return false
 	}
-	snapshot := append([]byte(nil), payload...)
+	return c.putOwned(key, append([]byte(nil), payload...))
+}
+
+// putOwned takes ownership of a newly generated PDF; callers must only read it.
+// Avoid a second full-size allocation while preserving Put's snapshot contract.
+func (c *pdfRangeCache) putOwned(key pdfRangeCacheKey, payload []byte) bool {
+	if len(payload) == 0 || int64(len(payload)) > c.maxBytes {
+		c.mu.Lock()
+		c.rejected++
+		c.mu.Unlock()
+		return false
+	}
 	entry := &pdfRangeCacheEntry{
 		key:      key,
-		payload:  snapshot,
-		checksum: sha256.Sum256(snapshot),
+		payload:  payload,
+		checksum: sha256.Sum256(payload),
 	}
 
 	c.mu.Lock()
@@ -108,7 +119,7 @@ func (c *pdfRangeCache) Put(key pdfRangeCacheKey, payload []byte) bool {
 		c.removeLocked(existing)
 	}
 	c.entries[key] = c.lru.PushFront(entry)
-	c.sizeBytes += int64(len(snapshot))
+	c.sizeBytes += int64(len(payload))
 	for len(c.entries) > c.maxEntries || c.sizeBytes > c.maxBytes {
 		c.removeLocked(c.lru.Back())
 		c.evictions++

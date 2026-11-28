@@ -149,7 +149,7 @@ func Run() error {
 	db.SetMaxOpenConns(20)
 	db.SetMaxIdleConns(5)
 	db.SetConnMaxLifetime(time.Hour)
-	if err := db.Ping(); err != nil {
+	if err := waitForDatabase(context.Background(), db.PingContext); err != nil {
 		return err
 	}
 

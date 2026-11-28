@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestWritePDFRangeErrorIncludesCauseWithoutStackOrPath(t *testing.T) {
@@ -67,7 +69,7 @@ func TestTrimPDFRangeWithNewerAnnotationThanDeclaredVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	trimmed, err := trimPDFRange(src, "1-1")
+	trimmed, err := trimPDFRange(context.Background(), src, "1-1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,5 +82,35 @@ func TestTrimPDFRangeWithNewerAnnotationThanDeclaredVersion(t *testing.T) {
 	}
 	if !bytes.Equal(unchanged, pdf.Bytes()) {
 		t.Fatal("source PDF was modified")
+	}
+}
+
+func TestTrimPDFRangeCanceledRequestDoesNotOpenSource(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, err := trimPDFRange(ctx, filepath.Join(t.TempDir(), "missing.pdf"), "1-1")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled trim error = %v, want context.Canceled", err)
+	}
+}
+
+func TestTrimPDFRangeQueueCanCancelAndErrorsReleaseCapacity(t *testing.T) {
+	for i := 0; i < pdfRangeTrimConcurrency; i++ {
+		pdfRangeTrimSlots <- struct{}{}
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
+	_, err := trimPDFRange(ctx, filepath.Join(t.TempDir(), "missing.pdf"), "1-1")
+	cancel()
+	for i := 0; i < pdfRangeTrimConcurrency; i++ {
+		<-pdfRangeTrimSlots
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("queued trim error = %v, want context.DeadlineExceeded", err)
+	}
+	for i := 0; i <= pdfRangeTrimConcurrency; i++ {
+		_, err := trimPDFRange(t.Context(), filepath.Join(t.TempDir(), "missing.pdf"), "1-1")
+		if !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("trim attempt %d error = %v, want original file error", i, err)
+		}
 	}
 }

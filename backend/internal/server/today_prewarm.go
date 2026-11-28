@@ -127,7 +127,7 @@ func (a *app) prewarmTodayPDFRanges(ctx context.Context, groupID uint64, content
 		if a.pdfRangeCache.Has(key) {
 			continue
 		}
-		payload, err := trimPDFRange(file.AbsolutePath, pages)
+		payload, err := trimPDFRange(ctx, file.AbsolutePath, pages)
 		if err != nil {
 			slog.WarnContext(
 				ctx,
@@ -139,7 +139,7 @@ func (a *app) prewarmTodayPDFRanges(ctx context.Context, groupID uint64, content
 			)
 			continue
 		}
-		if a.pdfRangeCache.Put(key, payload) {
+		if a.pdfRangeCache.putOwned(key, payload) {
 			loaded++
 		}
 	}

@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"database/sql"
@@ -29,7 +30,10 @@ const (
 	assetPlaybackTTL           = 12 * time.Hour
 	assetPlaybackSuffix        = ".playback.mp4"
 	assetUploadMemoryThreshold = 8 << 20
+	pdfRangeTrimConcurrency    = 2
 )
+
+var pdfRangeTrimSlots = make(chan struct{}, pdfRangeTrimConcurrency)
 
 func (a *app) handleListAssets(w http.ResponseWriter, r *http.Request) {
 	u := mustUser(r)
@@ -391,19 +395,33 @@ func (a *app) servePDFRange(
 		}
 	}
 
-	payload, err := trimPDFRange(file.AbsolutePath, pages)
+	payload, err := trimPDFRange(r.Context(), file.AbsolutePath, pages)
 	if err != nil {
 		return fmt.Errorf("trim PDF: %w", err)
 	}
 	if a.pdfRangeCache != nil {
-		a.pdfRangeCache.Put(key, payload)
+		a.pdfRangeCache.putOwned(key, payload)
 	}
 	w.Header().Set("X-AGP-PDF-Cache", "MISS")
 	servePDFRangeBytes(w, r, file.OriginalName, pages, info.ModTime(), payload)
 	return nil
 }
 
-func trimPDFRange(srcPath, pages string) ([]byte, error) {
+func trimPDFRange(ctx context.Context, srcPath, pages string) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	// PDF parsing retains source objects as well as the generated output.
+	// Bound foreground requests and prewarming with the same process-wide limit.
+	select {
+	case pdfRangeTrimSlots <- struct{}{}:
+		defer func() { <-pdfRangeTrimSlots }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	tmp, err := os.CreateTemp("", "agp-pdf-range-*.pdf")
 	if err != nil {
 		return nil, err
