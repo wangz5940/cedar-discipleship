@@ -1500,6 +1500,30 @@ async function runLocalBackupImport() {
     line-height: 1.35;
   }
   .admin-wrapper .member-actions button { min-height: 40px; }
+  .admin-member-list-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+  .admin-member-list-title h2 { width: auto; text-align: left; }
+  .admin-member-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .admin-member-card { aspect-ratio: auto; padding: 12px; gap: 10px; }
+  .admin-member-card .member-main {
+    flex-direction: row;
+    justify-content: flex-start;
+    flex: 0 0 auto;
+    gap: 10px;
+    text-align: left;
+  }
+  .admin-member-card .avatar { flex: 0 0 32px; width: 32px; height: 32px; }
+  .admin-member-card .member-main > div:last-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 4px 8px;
+  }
+  .admin-member-card .member-main b { max-width: 100%; }
+  .admin-member-card .role-pill { margin-top: 0; }
+  .admin-member-card .member-actions { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+  .admin-member-card .member-actions button { min-height: 44px; }
+  .admin-member-card .member-actions button:last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (min-width: 480px) and (max-width: 767px) {
   .admin-wrapper .admin-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
