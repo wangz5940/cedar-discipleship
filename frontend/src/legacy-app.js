@@ -52,6 +52,7 @@ import {
   getAccessToken,
   refreshAccessSession,
   setAccessToken,
+  takePreparedSession,
 } from './runtime/authSession';
 import {
   createLogID,
@@ -88,6 +89,7 @@ import { nextReadingStartPage, saveWeekWithConfirmation } from './runtime/weekPr
 import { filenameFromDisposition } from './runtime/downloads';
 import { saveBlob } from './runtime/browserDownload';
 import { canManageStudyGroup } from './runtime/studyPermissions';
+import { initialSiteConfig } from './runtime/siteConfig';
 
 export { enabledFlag, extractPdfPageRange };
 
@@ -454,9 +456,9 @@ async function bindLearningAccount(id) {
   await Promise.all([bindStudyAccount(id, sender), loadStudyAccess(id, sender)]);
 }
 
-async function refreshSession(logID) {
+async function refreshSession(logID, preparedSession = null) {
   const generation = authSessionGeneration();
-  const result = await refreshAccessSession(logID);
+  const result = await (preparedSession || refreshAccessSession(logID));
   if (generation !== authSessionGeneration()) return false;
   state.token = result?.token || '';
   if (result) state.user = result.user || null;
@@ -609,9 +611,7 @@ export async function importLocalBackupJSON(fileInput) {
 async function loadSiteConfig() {
   if (state.siteConfig) return state.siteConfig;
   try {
-    const res = await fetch('/config.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.siteConfig = await res.json();
+    state.siteConfig = await initialSiteConfig();
   } catch (error) {
     state.siteConfig = {};
   }
@@ -633,20 +633,22 @@ async function loadAll(options = {}) {
   const selectedDate = state.selectedDate || todayString();
   const isCurrent = () => requestID === loadRequestID
     && generation === sessionGeneration && selectedDate === state.selectedDate;
+  const siteConfig = loadSiteConfig();
+  let restoredUser = false;
   if (!state.token) {
-    const restored = await refreshSession();
+    const restored = await refreshSession(undefined, options.preparedSession);
     if (!restored || !isCurrent()) return;
+    restoredUser = true;
   }
   try {
-    await loadSiteConfig();
+    const needsProfile = (!options.useExistingUser || !state.user) && !restoredUser;
+    const [, me] = await Promise.all([siteConfig, needsProfile ? api('/auth/me') : null]);
     if (!isCurrent()) return;
-    if (!options.useExistingUser || !state.user) {
-      const me = await api('/auth/me');
+    if (me) {
       if (!isCurrent()) return;
       state.user = me.user;
     }
-    await bindLearningAccount(state.user?.id);
-    if (!isCurrent()) return;
+    const studyAccount = bindLearningAccount(state.user?.id);
     if (state.tab === 'admin' && !canAdminAccess()) {
       state.tab = 'home';
     }
@@ -657,10 +659,14 @@ async function loadAll(options = {}) {
       state.adminSection = 'learning';
     }
     if (!state.user.current_group_id && state.user.study_groups?.length === 1) {
+      await studyAccount;
+      if (!isCurrent()) return;
       await switchGroup(state.user.study_groups[0].id);
       return;
     }
     if (!state.user.current_group_id) {
+      await studyAccount;
+      if (!isCurrent()) return;
       state.bootstrap = null;
       state.todayHub = null;
       state.learningConfig = null;
@@ -692,17 +698,19 @@ async function loadAll(options = {}) {
       state.homeStatsCheckedGroupID = 0;
       state.homeStatsCheckedAt = 0;
     }
-    const bootstrap = await api(`/app/bootstrap?date=${selectedDate}`);
-    if (!isCurrent()) return;
-
-    const checkinFrom = bootstrap.current_week?.start || selectedDate;
-    const checkinTo = bootstrap.current_week?.end || selectedDate;
+    const bootstrapRequest = api(`/app/bootstrap?date=${selectedDate}`);
     normalizeStatsRange();
     const rankingContext = statisticsContextKey();
     const loadRanking = state.tab === 'dashboard';
     const rankingID = loadRanking ? ++rankingRequestID : rankingRequestID;
-    const [checkins, weeks, assets, todayHub, taskCompletions, library, monthlyRanking, personalBooks] = await Promise.all([
-      api(`/checkins?from=${checkinFrom}&to=${checkinTo}&page_size=1000`),
+    const [bootstrap, checkins, weeks, assets, todayHub, taskCompletions, library, monthlyRanking, personalBooks] = await Promise.all([
+      bootstrapRequest,
+      bootstrapRequest.then(bootstrap => {
+        if (!isCurrent()) return { items: [] };
+        const from = bootstrap.current_week?.start || selectedDate;
+        const to = bootstrap.current_week?.end || selectedDate;
+        return api(`/checkins?from=${from}&to=${to}&page_size=1000`);
+      }),
       api('/study-weeks'),
       api('/assets').catch(() => ({ assets: [] })),
       api(`/today?date=${selectedDate}`),
@@ -715,6 +723,7 @@ async function loadAll(options = {}) {
         if (isCurrent() && error.status !== 403) toast(personalBookErrorMessage(error));
         return { plans: [] };
       }),
+      studyAccount,
     ]);
     if (!isCurrent()) return;
     state.personalBooks = personalBooks.plans || [];
@@ -3094,11 +3103,12 @@ function render() {
 }
 
 export function initializeApp() {
-  clearAccessToken();
+  const preparedSession = takePreparedSession();
+  if (!preparedSession) clearAccessToken();
   localStorage.removeItem('agp_token');
   startDashboardRefresh();
   render();
-  return loadAll().then(render);
+  return loadAll({ preparedSession }).then(render);
 }
 
 export function disposeApp() {

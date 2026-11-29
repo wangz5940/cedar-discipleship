@@ -9,6 +9,24 @@ let sessionGeneration = 0;
 type RefreshedSession = { token: string; user?: unknown };
 let refreshPromise: Promise<RefreshedSession | null> | null = null;
 let clearTokenOnRefreshFailure = true;
+let preparedSession: { generation: number; promise: Promise<RefreshedSession | null> } | null = null;
+let initialSessionTaken = false;
+
+// The async entry script overlaps session recovery with the main bundle download.
+export function prepareInitialSession() {
+  if (initialSessionTaken) return Promise.resolve(null);
+  if (!preparedSession || preparedSession.generation !== sessionGeneration) {
+    preparedSession = { generation: sessionGeneration, promise: refreshAccessSession() };
+  }
+  return preparedSession.promise;
+}
+
+export function takePreparedSession() {
+  initialSessionTaken = true;
+  const prepared = preparedSession;
+  preparedSession = null;
+  return prepared?.generation === sessionGeneration ? prepared.promise : null;
+}
 
 export function getAccessToken() {
   return accessToken;
