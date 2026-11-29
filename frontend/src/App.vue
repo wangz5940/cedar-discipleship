@@ -70,7 +70,11 @@ async function retryBoot() {
   await boot();
 }
 
-onMounted(boot);
+onMounted(async () => {
+  await boot();
+  // Load all original font subsets after the first page's data is usable.
+  void import('./styles/fonts.css').catch(() => {});
+});
 
 onBeforeUnmount(() => {
   disposeApp();

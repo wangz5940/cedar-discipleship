@@ -30,8 +30,6 @@ app.config.errorHandler = (error, _instance, info) => {
 const pinia = createPinia();
 app.use(pinia);
 app.mount('#app');
-// Font subsets keep loading normally without blocking the first usable page.
-void import('./styles/fonts.css').catch(() => {});
 
 if (typeof window !== 'undefined') {
   window.__pinia__ = pinia;

@@ -50,6 +50,70 @@ describe('shared session refresh', () => {
     expect(getAccessToken()).toBe(transition === 'logout' ? '' : 'new-group');
   });
 
+  it.each([404, 409])('uses normal refresh when resume returns %s', async (status) => {
+    vi.resetModules();
+    const { restoreInitialSession, renewInitialSession } = await import('./authSession');
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ error: 'refresh_required' }, { status }))
+      .mockResolvedValueOnce(Response.json({ token: 'renewed', user: { id: 1 } }));
+    vi.stubGlobal('fetch', fetch);
+    await expect(restoreInitialSession()).resolves.toEqual({ token: 'renewed', user: { id: 1 } });
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/api/auth/resume', '/api/auth/refresh']);
+    await renewInitialSession();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['logout', 200], ['switch', 200], ['logout', 401], ['switch', 401],
+  ] as const)('discards an in-flight resume after %s (status %s)', async (transition, status) => {
+    vi.resetModules();
+    const { restoreInitialSession, renewInitialSession, clearAccessToken, setAccessToken, getAccessToken } = await import('./authSession');
+    let release!: (response: Response) => void;
+    const fetch = vi.fn(() => new Promise<Response>(resolve => { release = resolve; }));
+    vi.stubGlobal('fetch', fetch);
+    const pending = restoreInitialSession();
+    if (transition === 'logout') clearAccessToken();
+    else setAccessToken('new-group');
+    release(Response.json({ token: 'old-group', user: { id: 1 } }, { status }));
+    await expect(pending).resolves.toBeNull();
+    expect(getAccessToken()).toBe(transition === 'logout' ? '' : 'new-group');
+    await renewInitialSession();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the read-only access token when optional renewal fails', async () => {
+    vi.resetModules();
+    const { restoreInitialSession, renewInitialSession, getAccessToken } = await import('./authSession');
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: 'initial', user: { id: 1 } }))
+      .mockRejectedValueOnce(new Error('renewal unavailable'));
+    vi.stubGlobal('fetch', fetch);
+    await restoreInitialSession();
+    await expect(renewInitialSession()).resolves.toBeUndefined();
+    expect(getAccessToken()).toBe('initial');
+    expect(fetch.mock.calls[1][0]).toBe('/api/auth/renew');
+    await renewInitialSession();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['logout', 'switch'] as const)('cancels optional renewal on %s without replacing identity', async (transition) => {
+    vi.resetModules();
+    const { restoreInitialSession, renewInitialSession, clearAccessToken, setAccessToken, getAccessToken } = await import('./authSession');
+    let release!: (response: Response) => void;
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: 'initial', user: { id: 1 } }))
+      .mockImplementationOnce(() => new Promise<Response>(resolve => { release = resolve; }));
+    vi.stubGlobal('fetch', fetch);
+    await restoreInitialSession();
+    const pending = renewInitialSession();
+    if (transition === 'logout') clearAccessToken();
+    else setAccessToken('new-group');
+    expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+    release(Response.json({ token: 'old-group', user: { id: 1 } }));
+    await pending;
+    expect(getAccessToken()).toBe(transition === 'logout' ? '' : 'new-group');
+  });
+
   it.each(['logout', 'switch'] as const)('discards a late refresh after %s', async (action) => {
     let resolve!: (response: Response) => void;
     let started!: () => void;

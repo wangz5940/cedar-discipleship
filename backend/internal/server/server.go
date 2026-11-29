@@ -352,6 +352,8 @@ func (a *app) routes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/bot/groups/{code}/checkins/{id}", a.botAuth(a.handleBotDeleteCheckin))
 	mux.HandleFunc("POST /api/auth/login", a.handleLogin)
 	mux.HandleFunc("POST /api/auth/refresh", a.handleRefreshSession)
+	mux.HandleFunc("POST /api/auth/resume", a.handleResumeSession)
+	mux.HandleFunc("POST /api/auth/renew", a.handleRenewSession)
 	mux.HandleFunc("POST /api/auth/logout", a.handleLogout)
 	mux.HandleFunc("GET /api/auth/me", a.auth(a.handleMe))
 	mux.HandleFunc("POST /api/auth/switch-group", a.auth(a.handleSwitchGroup))

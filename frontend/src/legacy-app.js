@@ -51,6 +51,8 @@ import {
   csrfToken,
   getAccessToken,
   refreshAccessSession,
+  restoreInitialSession,
+  renewInitialSession,
   setAccessToken,
   takePreparedSession,
 } from './runtime/authSession';
@@ -3103,12 +3105,18 @@ function render() {
 }
 
 export function initializeApp() {
-  const preparedSession = takePreparedSession();
-  if (!preparedSession) clearAccessToken();
+  let preparedSession = takePreparedSession();
+  if (!preparedSession) {
+    clearAccessToken();
+    preparedSession = restoreInitialSession();
+  }
   localStorage.removeItem('agp_token');
   startDashboardRefresh();
   render();
-  return loadAll({ preparedSession }).then(render);
+  return loadAll({ preparedSession }).then(() => {
+    render();
+    setTimeout(() => { void renewInitialSession().catch(() => {}); }, 0);
+  });
 }
 
 export function disposeApp() {
