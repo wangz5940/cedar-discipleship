@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveWeekDraft, updateWeekDraftField, login, logout, selectWeekDraft, setSelectedDate, setStatsDateRange, setStatsMonth, resetStatsRangeToHistory, setTab, switchGroup, toast, toggleCheckin, updateLearningValue, updateWeekBinding, studyAccountAPI, savePersonalSettings } from './legacy-app';
+import { saveWeekDraft, updateWeekDraftField, login, logout, selectWeekDraft, setSelectedDate, setStatsDateRange, setStatsMonth, resetStatsRangeToHistory, setTab, switchGroup, toast, toggleCheckin, updateLearningValue, updateWeekBinding, studyAccountAPI, savePersonalSettings, initializeApp, disposeApp } from './legacy-app';
 import { useCheckinWorkbenchStore } from './stores/checkinWorkbench';
 import { useAppStateStore } from './stores/appState';
 import { useDashboardStore } from './stores/dashboard';
@@ -24,9 +24,9 @@ describe('main data context', () => {
     switchCalls = 0;
     waiting = new Promise((resolve) => { entered = resolve; });
     vi.stubGlobal('document', { cookie: '' });
-    vi.stubGlobal('window', { location: { origin: 'http://localhost' }, dispatchEvent: vi.fn(), addEventListener: vi.fn() });
+    vi.stubGlobal('window', { location: { origin: 'http://localhost' }, dispatchEvent: vi.fn(), addEventListener: vi.fn(), setInterval: vi.fn(() => 1), clearInterval: vi.fn() });
     const values = new Map();
-    vi.stubGlobal('localStorage', { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) });
+    vi.stubGlobal('localStorage', { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) });
     vi.spyOn(globalThis, 'setTimeout').mockImplementation(() => 0);
     vi.stubGlobal('fetch', vi.fn(async (url) => {
       const path = String(url);
@@ -58,10 +58,42 @@ describe('main data context', () => {
   });
 
   afterEach(async () => {
+    disposeApp();
     setTab('home');
     await logout({ remote: false });
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it('loads the workspace while account memory is still synchronizing', async () => {
+    heldPath = '/api/study-memory';
+    const pending = initializeApp();
+    await waiting;
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    const bootstrapStarted = fetch.mock.calls.some(([path]) => String(path).startsWith('/api/app/bootstrap'));
+    release();
+    await pending;
+    expect(bootstrapStarted).toBe(true);
+    expect(useAppStateStore().currentGroupID).toBe(1);
+    expect(useCheckinWorkbenchStore().visible).toBe(true);
+  });
+
+  it('loads independent workspace data while bootstrap is pending', async () => {
+    const original = fetch.getMockImplementation();
+    vi.stubGlobal('fetch', vi.fn((url, options) => {
+      if (String(url).startsWith('/api/app/bootstrap')) {
+        entered();
+        return new Promise(resolve => { release = () => resolve(Response.json({ members: [], learning_config: {} })); });
+      }
+      return original(url, options);
+    }));
+    const pending = initializeApp();
+    await waiting;
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    const started = ['/api/today?', '/api/study-weeks', '/api/personal-books'].map(prefix => fetch.mock.calls.some(([path]) => String(path).startsWith(prefix)));
+    release();
+    await pending;
+    expect(started).toEqual([true, true, true]);
   });
 
   it('renews an expired session before retrying account study synchronization', async () => {

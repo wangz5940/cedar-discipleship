@@ -24,6 +24,32 @@ describe('shared session refresh', () => {
     expect(getAccessToken()).toBe('renewed');
   });
 
+  it('reuses a completed entry refresh once without sending a second request', async () => {
+    vi.resetModules();
+    const { prepareInitialSession, takePreparedSession } = await import('./authSession');
+    const fetch = vi.fn().mockResolvedValue(Response.json({ token: 'prepared', user: { id: 1, current_group_id: 2 } }));
+    vi.stubGlobal('fetch', fetch);
+    const prepared = prepareInitialSession();
+    expect(prepareInitialSession()).toBe(prepared);
+    await prepared;
+    expect(takePreparedSession()).toBe(prepared);
+    expect(takePreparedSession()).toBeNull();
+    expect(fetch).toHaveBeenCalledOnce();
+    await expect(prepareInitialSession()).resolves.toBeNull();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it.each(['logout', 'switch'] as const)('does not restore a prepared entry after %s', async (transition) => {
+    vi.resetModules();
+    const { prepareInitialSession, takePreparedSession, clearAccessToken, setAccessToken, getAccessToken } = await import('./authSession');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ token: 'prepared', user: { id: 1 } })));
+    await prepareInitialSession();
+    if (transition === 'logout') clearAccessToken();
+    else setAccessToken('new-group');
+    expect(takePreparedSession()).toBeNull();
+    expect(getAccessToken()).toBe(transition === 'logout' ? '' : 'new-group');
+  });
+
   it.each(['logout', 'switch'] as const)('discards a late refresh after %s', async (action) => {
     let resolve!: (response: Response) => void;
     let started!: () => void;

@@ -15,6 +15,19 @@ export default defineConfig(({ mode }) => {
       vue(),
       {
         name: 'app-version-manifest',
+        transformIndexHtml: {
+          order: 'post',
+          handler(_html, context) {
+            const entry = context.bundle && Object.values(context.bundle)
+              .find(file => file.type === 'chunk' && file.isEntry && file.name === 'entrySession');
+            if (context.bundle && !entry) throw new Error('Missing initial session entry');
+            return [{
+              tag: 'script',
+              attrs: { type: 'module', async: true, src: entry ? `/${entry.fileName}` : '/src/runtime/entrySession.js' },
+              injectTo: 'head',
+            }];
+          },
+        },
         generateBundle() {
           this.emitFile({
             type: 'asset',
@@ -24,6 +37,11 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        input: { index: 'index.html', entrySession: 'src/runtime/entrySession.js' },
+      },
+    },
     optimizeDeps: {
       entries: ['index.html', 'ui-review.html'],
     },
