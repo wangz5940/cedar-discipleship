@@ -106,15 +106,30 @@ type ImportPreview struct {
 	ImportedAt  *time.Time     `json:"imported_at,omitempty"`
 }
 
+type ImportHistoryFilter struct {
+	Limit   int
+	Keyword string
+}
+
 type ImportEvent struct {
-	ID              uint64    `json:"id"`
-	TargetGroupID   uint64    `json:"target_group_id"`
-	ImportedAssetID uint64    `json:"imported_asset_id"`
-	SourceAssetID   uint64    `json:"source_asset_id"`
-	EventType       string    `json:"event_type"`
-	ActorUserID     uint64    `json:"actor_user_id"`
-	Detail          string    `json:"detail,omitempty"`
-	CreatedAt       time.Time `json:"created_at"`
+	ID                   uint64    `json:"id"`
+	TargetGroupID        uint64    `json:"target_group_id"`
+	TargetGroupName      string    `json:"target_group_name,omitempty"`
+	ImportedAssetID      uint64    `json:"imported_asset_id"`
+	ImportedAssetTitle   string    `json:"imported_asset_title,omitempty"`
+	ImportedOriginalName string    `json:"imported_original_name,omitempty"`
+	ImportedCategory     string    `json:"imported_category,omitempty"`
+	SourceAssetID        uint64    `json:"source_asset_id"`
+	SourceGroupID        uint64    `json:"source_group_id,omitempty"`
+	SourceGroupName      string    `json:"source_group_name,omitempty"`
+	SourceAssetTitle     string    `json:"source_asset_title,omitempty"`
+	SourceOriginalName   string    `json:"source_original_name,omitempty"`
+	SourceCategory       string    `json:"source_category,omitempty"`
+	EventType            string    `json:"event_type"`
+	ActorUserID          uint64    `json:"actor_user_id"`
+	ActorName            string    `json:"actor_name,omitempty"`
+	Detail               string    `json:"detail,omitempty"`
+	CreatedAt            time.Time `json:"created_at"`
 }
 
 type DependencyNode struct {
@@ -127,13 +142,23 @@ type DependencyNode struct {
 }
 
 type DependencyEdge struct {
-	ID            string `json:"id"`
-	Source        string `json:"source"`
-	Target        string `json:"target"`
-	SourceGroupID uint64 `json:"source_group_id"`
-	TargetGroupID uint64 `json:"target_group_id"`
-	Strength      int    `json:"strength"`
-	Status        string `json:"status"`
+	ID                 string     `json:"id"`
+	Source             string     `json:"source"`
+	Target             string     `json:"target"`
+	SourceGroupID      uint64     `json:"source_group_id"`
+	SourceGroupName    string     `json:"source_group_name,omitempty"`
+	TargetGroupID      uint64     `json:"target_group_id"`
+	TargetGroupName    string     `json:"target_group_name,omitempty"`
+	SourceAssetID      uint64     `json:"source_asset_id,omitempty"`
+	SourceAssetTitle   string     `json:"source_asset_title,omitempty"`
+	SourceOriginalName string     `json:"source_original_name,omitempty"`
+	TargetAssetID      uint64     `json:"target_asset_id,omitempty"`
+	TargetAssetTitle   string     `json:"target_asset_title,omitempty"`
+	TargetOriginalName string     `json:"target_original_name,omitempty"`
+	Category           string     `json:"category,omitempty"`
+	Strength           int        `json:"strength"`
+	Status             string     `json:"status"`
+	UpdatedAt          *time.Time `json:"updated_at,omitempty"`
 }
 
 type DependencyMetrics struct {
@@ -144,9 +169,11 @@ type DependencyMetrics struct {
 }
 
 type DependencyGraph struct {
-	Nodes   []DependencyNode  `json:"nodes"`
-	Edges   []DependencyEdge  `json:"edges"`
-	Metrics DependencyMetrics `json:"metrics"`
+	ScopeGroupID   uint64            `json:"scope_group_id,omitempty"`
+	ScopeGroupName string            `json:"scope_group_name,omitempty"`
+	Nodes          []DependencyNode  `json:"nodes"`
+	Edges          []DependencyEdge  `json:"edges"`
+	Metrics        DependencyMetrics `json:"metrics"`
 }
 
 type DependencyFilter struct {

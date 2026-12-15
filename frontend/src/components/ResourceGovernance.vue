@@ -11,6 +11,7 @@ import {
   Import,
   Pencil,
   RefreshCw,
+  Search,
   Share2,
   Tags,
   Trash2,
@@ -18,7 +19,18 @@ import {
 } from '@lucide/vue';
 import { api, loadAdminData, reloadApp, toast } from '../legacy-app';
 import { confirmDialog, promptDialog } from '../ui/dialog';
-import { filterSharedResources } from '../runtime/resourceGovernance';
+import {
+  buildDependencyRelations,
+  buildDependencySvgLayout,
+  filterImportHistory,
+  filterSharedResources,
+  importEventCategory,
+  importEventDisplayTitle,
+  importEventFileName,
+  importEventSourceTitleDiff,
+  importEventTypeLabel,
+  importHistorySourceGroups,
+} from '../runtime/resourceGovernance';
 import {
   normalizeResourceCategory,
   resourceCategoriesForFiles,
@@ -35,6 +47,7 @@ const { currentGroupID, resources, learningConfig } = storeToRefs(app);
 const contextKey = computed(() => `${app.user?.id || 0}:${currentGroupID.value || 0}`);
 let contextRevision = 0;
 let governanceRequest = 0;
+let historyRequest = 0;
 let graphRequest = 0;
 const downloadSettingsBusy = ref(false);
 async function setResourceDownloads(enabled) {
@@ -60,6 +73,11 @@ const refreshing = ref(false);
 const groups = ref([]);
 const sharedResources = ref([]);
 const historyItems = ref([]);
+const historyLoading = ref(false);
+const historySearch = ref('');
+const historyServerQuery = ref('');
+const historySourceGroupFilter = ref('');
+const historyEventFilter = ref('all');
 const graph = ref({ nodes: [], edges: [], metrics: {} });
 const ownerFilter = ref('');
 const typeFilter = ref('');
@@ -68,6 +86,10 @@ const statusFilter = ref('all');
 const strengthFilter = ref('all');
 const depthFilter = ref(3);
 const graphGroupFilter = ref('');
+const graphSearch = ref('');
+const graphDirectionFilter = ref('all');
+const graphStatusFilter = ref('all');
+const graphViewMode = ref('relations');
 const shareDialog = ref(null);
 const importDialog = ref(null);
 const batchShareDialog = ref(null);
@@ -114,28 +136,43 @@ const batchShareDisabled = computed(() => selectedOwnedAssets.value.length === 0
 const batchDeleteDisabled = computed(() => selectedAssets.value.length === 0 || batchBusy.value);
 const batchImportDisabled = computed(() => selectedSharedResources.value.length === 0 || batchBusy.value);
 
-const graphLayout = computed(() => {
-  const nodes = graph.value.nodes || [];
-  const groupNodes = nodes.filter((node) => node.kind === 'group').sort((a, b) => a.group_id - b.group_id);
-  const assetNodes = nodes.filter((node) => node.kind === 'asset');
-  const positions = new Map();
-  const width = Math.max(760, groupNodes.length * 280);
-  let maxRows = 1;
-  groupNodes.forEach((group, groupIndex) => {
-    const x = 140 + groupIndex * 280;
-    positions.set(group.id, { x, y: 54 });
-    const children = assetNodes.filter((node) => Number(node.group_id) === Number(group.group_id));
-    maxRows = Math.max(maxRows, children.length);
-    children.forEach((node, index) => positions.set(node.id, { x, y: 150 + index * 92 }));
-  });
-  return {
-    width,
-    height: Math.max(360, 220 + maxRows * 92),
-    positions,
-    nodes,
-    edges: (graph.value.edges || []).filter((edge) => positions.has(edge.source) && positions.has(edge.target)),
-  };
+const historySourceGroups = computed(() => importHistorySourceGroups(historyItems.value));
+const visibleHistoryItems = computed(() => filterImportHistory(historyItems.value, {
+  keyword: historySearch.value,
+  sourceGroupID: historySourceGroupFilter.value,
+  eventType: historyEventFilter.value,
+}));
+const hasHistoryFilters = computed(() => Boolean(
+  historySearch.value.trim()
+  || historyServerQuery.value
+  || historySourceGroupFilter.value
+  || historyEventFilter.value !== 'all',
+));
+const graphResourceTypes = computed(() => {
+  const categories = [
+    ...sharedResources.value.map((item) => normalizeResourceCategory(item.category)),
+    ...databaseResources.value.map((item) => normalizeResourceCategory(item.category)),
+    ...(graph.value.edges || []).map((edge) => normalizeResourceCategory(edge.category)),
+  ].filter(Boolean);
+  return [...new Set(categories)].sort(resourceCategorySort);
 });
+const dependencyRelations = computed(() => buildDependencyRelations(
+  graph.value,
+  Number(graphGroupFilter.value || currentGroupID.value || 0),
+  {
+    keyword: graphSearch.value,
+    direction: graphDirectionFilter.value,
+    status: graphStatusFilter.value,
+  },
+));
+const hasGraphFilters = computed(() => Boolean(
+  graphSearch.value.trim()
+  || graphDirectionFilter.value !== 'all'
+  || graphStatusFilter.value !== 'all'
+  || typeFilter.value
+  || strengthFilter.value !== 'all',
+));
+const graphSvgLayout = computed(() => buildDependencySvgLayout(dependencyRelations.value));
 
 function formatDate(value) {
   if (!value) return '—';
@@ -175,6 +212,7 @@ async function loadGovernance() {
   if (!currentGroupID.value) return;
   const revision = contextRevision;
   const request = ++governanceRequest;
+  const historyReq = ++historyRequest;
   loading.value = true;
   try {
     const [groupResult, sharedResult, historyResult] = await Promise.all([
@@ -185,12 +223,66 @@ async function loadGovernance() {
     if (revision !== contextRevision || request !== governanceRequest) return;
     groups.value = groupResult.study_groups || [];
     sharedResources.value = sharedResult.resources || [];
-    historyItems.value = historyResult.events || [];
+    if (historyReq === historyRequest) {
+      historyItems.value = historyResult.events || [];
+      historyServerQuery.value = '';
+    }
     await loadGraph();
   } catch (error) {
     if (revision === contextRevision && request === governanceRequest) toast(error.message);
   } finally {
     if (revision === contextRevision && request === governanceRequest) loading.value = false;
+  }
+}
+
+async function loadHistory(keyword = historySearch.value) {
+  if (!currentGroupID.value) return;
+  const revision = contextRevision;
+  const request = ++historyRequest;
+  const trimmed = String(keyword || '').trim();
+  const query = new URLSearchParams();
+  if (trimmed) query.set('q', trimmed);
+  const path = query.toString()
+    ? `/admin/resource-import-history?${query}`
+    : '/admin/resource-import-history';
+  historyLoading.value = true;
+  try {
+    const result = await api(path);
+    if (revision !== contextRevision || request !== historyRequest) return;
+    historyItems.value = result.events || [];
+    historyServerQuery.value = trimmed;
+  } catch (error) {
+    if (revision === contextRevision && request === historyRequest) toast(error.message);
+  } finally {
+    if (revision === contextRevision && request === historyRequest) historyLoading.value = false;
+  }
+}
+
+function clearHistorySearch() {
+  historySearch.value = '';
+  if (historyServerQuery.value) {
+    void loadHistory('');
+  }
+}
+
+function resetHistoryFilters() {
+  historySearch.value = '';
+  historySourceGroupFilter.value = '';
+  historyEventFilter.value = 'all';
+  if (historyServerQuery.value) {
+    void loadHistory('');
+  }
+}
+
+function resetGraphFilters() {
+  graphSearch.value = '';
+  graphDirectionFilter.value = 'all';
+  graphStatusFilter.value = 'all';
+  const needsReload = Boolean(typeFilter.value || strengthFilter.value !== 'all');
+  typeFilter.value = '';
+  strengthFilter.value = 'all';
+  if (needsReload) {
+    void loadGraph();
   }
 }
 
@@ -682,10 +774,19 @@ async function removeImport(asset) {
 watch(contextKey, () => {
   contextRevision += 1;
   governanceRequest += 1;
+  historyRequest += 1;
   graphRequest += 1;
   groups.value = [];
   sharedResources.value = [];
   historyItems.value = [];
+  historyLoading.value = false;
+  historySearch.value = '';
+  historyServerQuery.value = '';
+  historySourceGroupFilter.value = '';
+  historyEventFilter.value = 'all';
+  graphSearch.value = '';
+  graphDirectionFilter.value = 'all';
+  graphStatusFilter.value = 'all';
   graph.value = { nodes: [], edges: [], metrics: {} };
   selectedAssetIDs.value = [];
   selectedSharedAssetIDs.value = [];
@@ -813,52 +914,291 @@ onMounted(loadGovernance);
     </template>
 
     <template v-else-if="activeView === 'history'">
-      <MobileCardCollection class="resource-masonry" :items="historyItems" :item-key="(item) => item.id" mode="masonry" aria-label="导入历史">
+      <div class="resource-history-tools">
+        <form class="resource-search-field" role="search" @submit.prevent="loadHistory()">
+          <button class="resource-search-field__icon" type="submit" aria-label="按书籍名搜索导入历史" :disabled="historyLoading">
+            <Search :size="16" />
+          </button>
+          <input
+            v-model="historySearch"
+            class="resource-search-field__input"
+            type="search"
+            placeholder="搜索书籍名、文件名、来源小组或资源 ID"
+            aria-label="搜索导入历史"
+          />
+          <button
+            v-if="historySearch || historyServerQuery"
+            class="resource-search-field__clear"
+            type="button"
+            aria-label="清空搜索"
+            @click="clearHistorySearch"
+          >
+            <X :size="15" />
+          </button>
+        </form>
+        <select v-model="historySourceGroupFilter" aria-label="按来源小组筛选">
+          <option value="">全部来源小组</option>
+          <option v-for="group in historySourceGroups" :key="group.id" :value="String(group.id)">{{ group.name }}</option>
+        </select>
+        <select v-model="historyEventFilter" aria-label="按操作类型筛选">
+          <option value="all">全部操作</option>
+          <option value="imported">已导入</option>
+          <option value="removed">已移除</option>
+        </select>
+      </div>
+      <div class="resource-view-summary">
+        <span class="muted">
+          <template v-if="historyLoading">正在搜索导入历史…</template>
+          <template v-else-if="hasHistoryFilters">匹配 {{ visibleHistoryItems.length }} / {{ historyItems.length }} 条记录</template>
+          <template v-else>共 {{ historyItems.length }} 条导入记录</template>
+        </span>
+        <button v-if="hasHistoryFilters" class="ghost resource-inline-reset" type="button" @click="resetHistoryFilters">清空筛选</button>
+      </div>
+      <MobileCardCollection class="resource-masonry" :items="visibleHistoryItems" :item-key="(item) => item.id" mode="masonry" aria-label="导入历史">
         <template #default="{ item }">
           <article class="resource-stack-card resource-stack-card--history">
-            <span class="pill">{{ item.event_type }}</span>
-            <strong>{{ formatDate(item.created_at) }}</strong>
-            <dl><div><dt>来源资源</dt><dd>#{{ item.source_asset_id }}</dd></div><div><dt>导入资源</dt><dd>#{{ item.imported_asset_id }}</dd></div></dl>
+            <header class="resource-history-badges">
+              <span :class="['resource-status-badge', item.event_type === 'imported' ? 'resource-status-badge--active' : 'resource-status-badge--muted']">
+                {{ importEventTypeLabel(item.event_type) }}
+              </span>
+              <span v-if="importEventCategory(item)" class="pill">{{ categoryLabel(importEventCategory(item)) }}</span>
+            </header>
+            <div class="resource-stack-copy">
+              <strong>{{ importEventDisplayTitle(item) }}</strong>
+              <small v-if="importEventSourceTitleDiff(item)">原书名：{{ importEventSourceTitleDiff(item) }}</small>
+              <small v-if="importEventFileName(item)">{{ importEventFileName(item) }}</small>
+            </div>
+            <dl class="resource-history-meta">
+              <div>
+                <dt>来源小组</dt>
+                <dd>{{ item.source_group_name || '未知小组' }} · #{{ item.source_asset_id }}</dd>
+              </div>
+              <div>
+                <dt>本组资源</dt>
+                <dd>#{{ item.imported_asset_id }}</dd>
+              </div>
+              <div>
+                <dt>操作人与时间</dt>
+                <dd>{{ item.actor_name || `#${item.actor_user_id}` }} · {{ formatDate(item.created_at) }}</dd>
+              </div>
+            </dl>
           </article>
         </template>
-        <template #empty>暂无导入历史。</template>
+        <template #empty>{{ hasHistoryFilters ? '没有符合筛选条件的导入记录。' : '暂无导入历史。' }}</template>
       </MobileCardCollection>
     </template>
 
     <template v-else>
-      <div class="resource-graph-tools">
-        <select v-model="graphGroupFilter"><option value="">当前小组</option><option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option></select>
-        <select v-model="typeFilter" @change="loadGraph"><option value="">全部资源类型</option><option v-for="type in resourceTypes" :key="type" :value="type">{{ categoryLabel(type) }}</option></select>
-        <div class="segmented-control">
-          <button v-for="item in [['all','全部'],['weak','弱'],['medium','中'],['strong','强']]" :key="item[0]" :class="{ active: strengthFilter === item[0] }" type="button" @click="strengthFilter = item[0]">{{ item[1] }}</button>
+      <div class="resource-graph-toolbar">
+        <div class="resource-search-field" role="search">
+          <span class="resource-search-field__icon" aria-hidden="true"><Search :size="16" /></span>
+          <input
+            v-model="graphSearch"
+            class="resource-search-field__input"
+            type="search"
+            placeholder="按书籍名、文件名或小组名筛选"
+            aria-label="搜索依赖关系"
+          />
+          <button
+            v-if="graphSearch"
+            class="resource-search-field__clear"
+            type="button"
+            aria-label="清空搜索"
+            @click="graphSearch = ''"
+          >
+            <X :size="15" />
+          </button>
         </div>
-        <label class="resource-depth-input"><span>深度</span><input v-model.number="depthFilter" type="number" min="1" max="6" /></label>
+        <select v-model="graphGroupFilter" aria-label="选择查看小组">
+          <option value="">当前小组</option>
+          <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option>
+        </select>
+        <select v-model="typeFilter" aria-label="按资源类型筛选" @change="loadGraph">
+          <option value="">全部资源类型</option>
+          <option v-for="type in graphResourceTypes" :key="type" :value="type">{{ categoryLabel(type) }}</option>
+        </select>
+        <select v-model="graphStatusFilter" aria-label="按引用状态筛选">
+          <option value="all">全部状态</option>
+          <option value="active">仅有效</option>
+          <option value="abnormal">失效 / 已撤销 / 已移除</option>
+        </select>
+      </div>
+      <div class="resource-graph-subbar">
+        <div class="segmented-control" role="group" aria-label="导入方向">
+          <button
+            v-for="item in [['all','全部关系'],['incoming','本组导入自其他组'],['outgoing','被其他组导入']]"
+            :key="item[0]"
+            :class="{ active: graphDirectionFilter === item[0] }"
+            type="button"
+            @click="graphDirectionFilter = item[0]"
+          >
+            {{ item[1] }}
+          </button>
+        </div>
+        <div class="resource-graph-subbar-right">
+          <div class="segmented-control" role="group" aria-label="引用强度">
+            <button v-for="item in [['all','全部强度'],['weak','弱'],['medium','中'],['strong','强']]" :key="item[0]" :class="{ active: strengthFilter === item[0] }" type="button" @click="strengthFilter = item[0]">{{ item[1] }}</button>
+          </div>
+          <label class="resource-depth-input"><span>深度</span><input v-model.number="depthFilter" type="number" min="1" max="6" /></label>
+          <div class="segmented-control" role="group" aria-label="展示模式">
+            <button :class="{ active: graphViewMode === 'relations' }" type="button" @click="graphViewMode = 'relations'">关系视图</button>
+            <button :class="{ active: graphViewMode === 'svg' }" type="button" @click="graphViewMode = 'svg'">连线图谱</button>
+          </div>
+        </div>
       </div>
       <div class="resource-metrics">
-        <div><strong>{{ graph.metrics?.imports || 0 }}</strong><span>引用次数</span></div>
-        <div><strong>{{ graph.metrics?.dependents || 0 }}</strong><span>被引用资源</span></div>
-        <div><strong>{{ graph.metrics?.max_depth || 0 }}</strong><span>最大深度</span></div>
-        <div><strong>{{ graph.metrics?.broken_references || 0 }}</strong><span>失效引用</span></div>
+        <div><strong>{{ dependencyRelations.metrics.incomingCount }}</strong><span>本组导入书籍</span></div>
+        <div><strong>{{ dependencyRelations.metrics.sourceGroupCount }}</strong><span>来源小组数</span></div>
+        <div><strong>{{ dependencyRelations.metrics.outgoingCount }}</strong><span>被其他组导入</span></div>
+        <div><strong>{{ dependencyRelations.metrics.abnormalCount }}</strong><span>失效 / 已移除</span></div>
       </div>
-      <div class="resource-graph-canvas">
-        <svg :viewBox="`0 0 ${graphLayout.width} ${graphLayout.height}`" role="img" aria-label="资源依赖图谱">
-          <defs><marker id="resource-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" /></marker></defs>
-          <line
-            v-for="edge in graphLayout.edges"
-            :key="edge.id"
-            :x1="graphLayout.positions.get(edge.source)?.x"
-            :y1="graphLayout.positions.get(edge.source)?.y"
-            :x2="graphLayout.positions.get(edge.target)?.x"
-            :y2="graphLayout.positions.get(edge.target)?.y"
-            :class="`resource-edge status-${edge.status}`"
-            marker-end="url(#resource-arrow)"
-          />
-          <g v-for="node in graphLayout.nodes" :key="node.id" :transform="`translate(${graphLayout.positions.get(node.id)?.x || 0},${graphLayout.positions.get(node.id)?.y || 0})`" :class="`resource-node kind-${node.kind}`">
-            <rect :x="node.kind === 'group' ? -82 : -94" y="-24" :width="node.kind === 'group' ? 164 : 188" height="48" rx="6" />
-            <text text-anchor="middle" y="4">{{ node.label }}</text>
-          </g>
-        </svg>
+      <div class="resource-view-summary">
+        <span class="muted">当前视角：{{ dependencyRelations.scopeGroupName }} · 共 {{ dependencyRelations.metrics.total }} 条导入关系</span>
+        <button v-if="hasGraphFilters" class="ghost resource-inline-reset" type="button" @click="resetGraphFilters">清空筛选</button>
       </div>
+
+      <div v-if="graphViewMode === 'relations'" class="resource-relations-view">
+        <div v-if="!dependencyRelations.edges.length" class="resource-relations-empty">
+          {{ hasGraphFilters ? '当前筛选条件下没有匹配的导入关系。' : '当前小组暂无跨组导入依赖关系。' }}
+        </div>
+        <template v-else>
+          <section v-if="graphDirectionFilter !== 'outgoing'" class="resource-relation-section">
+            <header class="resource-relation-section-head">
+              <h3>本组导入的书籍（按来源小组）</h3>
+              <span class="muted">{{ dependencyRelations.incomingByGroup.length }} 个来源小组 · {{ dependencyRelations.incomingEdges.length }} 本</span>
+            </header>
+            <div v-if="!dependencyRelations.incomingByGroup.length" class="resource-relations-empty">
+              {{ dependencyRelations.scopeGroupName }} 暂无从其他小组导入的书籍。
+            </div>
+            <div v-else class="resource-relation-groups">
+              <article v-for="group in dependencyRelations.incomingByGroup" :key="group.groupID" class="resource-relation-group">
+                <header class="resource-relation-group-head">
+                  <div class="resource-relation-route">
+                    <strong>{{ group.groupName }}</strong>
+                    <span class="resource-relation-arrow" aria-hidden="true">→</span>
+                    <span>{{ dependencyRelations.scopeGroupName }}</span>
+                  </div>
+                  <div class="resource-relation-counts">
+                    <span class="resource-status-badge resource-status-badge--active">有效 {{ group.activeCount }}</span>
+                    <span v-if="group.abnormalCount" class="resource-status-badge resource-status-badge--danger">异常 {{ group.abnormalCount }}</span>
+                  </div>
+                </header>
+                <ul class="resource-relation-list">
+                  <li v-for="edge in group.items" :key="edge.id" class="resource-relation-row">
+                    <div class="resource-relation-main">
+                      <div class="resource-relation-title-line">
+                        <strong>{{ edge.targetAssetTitle }}</strong>
+                        <span v-if="edge.category" class="pill">{{ categoryLabel(edge.category) }}</span>
+                        <span :class="['resource-status-badge', edge.active ? 'resource-status-badge--active' : 'resource-status-badge--danger']">
+                          {{ statusText(edge.status) }}
+                        </span>
+                      </div>
+                      <p v-if="edge.renamed" class="resource-relation-sub">来源原名：{{ edge.sourceAssetTitle }}</p>
+                      <p class="resource-relation-sub">
+                        <span v-if="edge.targetOriginalName || edge.sourceOriginalName">{{ edge.targetOriginalName || edge.sourceOriginalName }} · </span>
+                        来源 #{{ edge.sourceAssetID }} → 本组 #{{ edge.targetAssetID }}
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <section v-if="graphDirectionFilter !== 'incoming'" class="resource-relation-section">
+            <header class="resource-relation-section-head">
+              <h3>本组被其他小组导入的书籍（按书籍）</h3>
+              <span class="muted">{{ dependencyRelations.outgoingByAsset.length }} 本书籍 · {{ dependencyRelations.outgoingEdges.length }} 次导入</span>
+            </header>
+            <div v-if="!dependencyRelations.outgoingByAsset.length" class="resource-relations-empty">
+              {{ dependencyRelations.scopeGroupName }} 的书籍暂无被其他小组导入。
+            </div>
+            <div v-else class="resource-relation-groups">
+              <article v-for="asset in dependencyRelations.outgoingByAsset" :key="asset.assetID" class="resource-relation-group">
+                <header class="resource-relation-group-head">
+                  <div class="resource-relation-route">
+                    <strong>{{ asset.title }}</strong>
+                    <span v-if="asset.category" class="pill">{{ categoryLabel(asset.category) }}</span>
+                    <span class="muted">#{{ asset.assetID }}</span>
+                  </div>
+                  <div class="resource-relation-counts">
+                    <span class="resource-status-badge resource-status-badge--active">有效 {{ asset.activeCount }} 组</span>
+                    <span v-if="asset.abnormalCount" class="resource-status-badge resource-status-badge--danger">异常 {{ asset.abnormalCount }} 组</span>
+                  </div>
+                </header>
+                <p v-if="asset.originalName" class="resource-relation-file">{{ asset.originalName }}</p>
+                <ul class="resource-relation-list">
+                  <li v-for="edge in asset.items" :key="edge.id" class="resource-relation-row">
+                    <div class="resource-relation-main">
+                      <div class="resource-relation-title-line">
+                        <strong>{{ edge.targetGroupName }}</strong>
+                        <span :class="['resource-status-badge', edge.active ? 'resource-status-badge--active' : 'resource-status-badge--danger']">
+                          {{ statusText(edge.status) }}
+                        </span>
+                      </div>
+                      <p class="resource-relation-sub">
+                        <span v-if="edge.renamed">对方名称：{{ edge.targetAssetTitle }} · </span>
+                        对方资源 #{{ edge.targetAssetID }}
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </section>
+        </template>
+      </div>
+
+      <template v-else>
+        <p class="resource-graph-legend">实线表示有效引用，虚线表示失效、已撤销或已移除；支持横纵滚动查看完整图谱，悬停节点可查看完整书名与来源。</p>
+        <div class="resource-graph-canvas">
+          <div v-if="!graphSvgLayout.hub" class="resource-relations-empty">
+            {{ hasGraphFilters ? '当前筛选条件下没有匹配的导入关系。' : '当前小组暂无跨组导入依赖关系。' }}
+          </div>
+          <svg
+            v-else
+            :width="graphSvgLayout.width"
+            :height="graphSvgLayout.height"
+            :viewBox="`0 0 ${graphSvgLayout.width} ${graphSvgLayout.height}`"
+            role="img"
+            aria-label="资源依赖图谱"
+          >
+            <defs>
+              <marker id="resource-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" />
+              </marker>
+              <marker id="resource-arrow-danger" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" />
+              </marker>
+            </defs>
+            <path
+              v-for="link in graphSvgLayout.links"
+              :key="link.id"
+              :d="link.path"
+              :class="`resource-edge status-${link.status}`"
+              :marker-end="link.status === 'active' ? 'url(#resource-arrow)' : 'url(#resource-arrow-danger)'"
+            >
+              <title>{{ link.tooltip }}</title>
+            </path>
+            <g v-for="header in graphSvgLayout.headers" :key="header.id" class="resource-svg-group-pill">
+              <rect :x="header.x" :y="header.y" :width="header.width" :height="header.height" rx="6" />
+              <text :x="header.x + 10" :y="header.y + 18" class="resource-svg-group-label">{{ header.label }}</text>
+              <text :x="header.x + header.width - 10" :y="header.y + 18" text-anchor="end" class="resource-svg-group-count">{{ header.countText }}</text>
+            </g>
+            <g v-for="box in graphSvgLayout.boxes" :key="box.id" :class="`resource-svg-book status-${box.status}`">
+              <title>{{ box.tooltip }}</title>
+              <rect :x="box.x" :y="box.y" :width="box.width" :height="box.height" rx="8" />
+              <text :x="box.x + 12" :y="box.y + 22" class="resource-svg-book-title">{{ box.title }}</text>
+              <text :x="box.x + 12" :y="box.y + 41" class="resource-svg-book-sub">{{ box.subtitle }}</text>
+            </g>
+            <g class="resource-svg-hub">
+              <rect :x="graphSvgLayout.hub.x" :y="graphSvgLayout.hub.y" :width="graphSvgLayout.hub.width" :height="graphSvgLayout.hub.height" rx="10" />
+              <text :x="graphSvgLayout.hub.x + graphSvgLayout.hub.width / 2" :y="graphSvgLayout.hub.y + 32" text-anchor="middle" class="resource-svg-hub-title">{{ graphSvgLayout.hub.label }}</text>
+              <text :x="graphSvgLayout.hub.x + graphSvgLayout.hub.width / 2" :y="graphSvgLayout.hub.y + 54" text-anchor="middle" class="resource-svg-hub-sub">{{ graphSvgLayout.hub.subtitle }}</text>
+            </g>
+          </svg>
+        </div>
+      </template>
     </template>
 
     <div v-if="categoryDialog" class="modal-backdrop" @click.self="categoryDialog = null">
@@ -1008,7 +1348,302 @@ onMounted(loadGovernance);
 .resource-stack-actions { display: grid; grid-template-columns: repeat(2, 44px) minmax(0, 1fr); gap: 8px; }
 .resource-stack-actions button { min-height: 42px; }
 .resource-category-field { display: grid; gap: 6px; }
-.resource-stack-card--history { grid-template-rows: auto auto 1fr; }
+.resource-stack-card--history { grid-template-rows: auto minmax(0, 1fr) auto; }
+.resource-history-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.resource-history-meta { grid-template-columns: 1fr; }
+.resource-history-tools,
+.resource-graph-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.8fr) repeat(2, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.resource-graph-toolbar {
+  grid-template-columns: minmax(220px, 1.8fr) repeat(3, minmax(140px, 1fr));
+}
+.resource-history-tools select,
+.resource-graph-toolbar select {
+  min-height: 44px;
+  border-radius: var(--cd-radius-base);
+}
+.resource-search-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius-base);
+  background: var(--cd-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.resource-search-field:focus-within {
+  border-color: var(--cd-primary);
+  box-shadow: 0 0 0 var(--cd-focus-width) var(--cd-focus-ring);
+}
+.resource-search-field__icon,
+.resource-search-field__clear {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cd-muted);
+}
+.resource-search-field input.resource-search-field__input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cd-text);
+  font-size: 16px;
+  box-shadow: none;
+  outline: none;
+}
+.resource-search-field input.resource-search-field__input:focus,
+.resource-search-field input.resource-search-field__input:focus-visible {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.resource-view-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 12px;
+  font-size: 13px;
+}
+.resource-inline-reset {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.resource-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--cd-radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.resource-status-badge--active {
+  background: var(--cd-status-soft);
+  color: var(--cd-status-strong);
+  border: 1px solid var(--cd-status-border);
+}
+.resource-status-badge--danger {
+  background: #fdeceb;
+  color: var(--cd-danger);
+  border: 1px solid rgb(179 66 62 / 26%);
+}
+.resource-status-badge--muted {
+  background: var(--cd-surface-subtle);
+  color: var(--cd-text-secondary);
+  border: 1px solid var(--cd-border);
+}
+.resource-graph-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.resource-graph-subbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.resource-graph-subbar .segmented-control button {
+  min-height: 44px;
+}
+.resource-relations-view {
+  display: grid;
+  gap: 20px;
+}
+.resource-relation-section {
+  display: grid;
+  gap: 12px;
+}
+.resource-relation-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.resource-relation-section-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--cd-text);
+}
+.resource-relation-groups {
+  display: grid;
+  gap: 12px;
+}
+.resource-relation-group {
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius-card);
+  background: var(--cd-surface);
+  overflow: hidden;
+}
+.resource-relation-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cd-border);
+  background: var(--cd-surface-subtle);
+}
+.resource-relation-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--cd-text);
+}
+.resource-relation-route strong {
+  overflow-wrap: anywhere;
+  color: var(--cd-primary);
+}
+.resource-relation-arrow {
+  color: var(--cd-muted);
+  font-weight: 700;
+}
+.resource-relation-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.resource-relation-file {
+  margin: 0;
+  padding: 8px 14px 0;
+  color: var(--cd-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.resource-relation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.resource-relation-row {
+  padding: 11px 14px;
+  border-top: 1px solid var(--cd-border);
+}
+.resource-relation-row:first-child {
+  border-top: 0;
+}
+.resource-relation-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.resource-relation-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.resource-relation-title-line strong {
+  font-size: 14px;
+  color: var(--cd-text);
+  overflow-wrap: anywhere;
+}
+.resource-relation-sub {
+  margin: 0;
+  color: var(--cd-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.resource-relations-empty {
+  padding: 24px 16px;
+  border: 1px dashed var(--cd-border);
+  border-radius: var(--cd-radius-base);
+  background: var(--cd-surface);
+  color: var(--cd-muted);
+  text-align: center;
+  font-size: 14px;
+}
+.resource-graph-legend {
+  margin: 0 0 8px;
+  color: var(--cd-muted);
+  font-size: 12px;
+}
+.resource-svg-group-pill rect {
+  fill: var(--cd-primary-soft);
+  stroke: var(--cd-border-strong);
+  stroke-width: 1;
+}
+.resource-svg-group-label {
+  fill: var(--cd-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.resource-svg-group-count {
+  fill: var(--cd-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.resource-svg-book rect {
+  fill: var(--cd-surface);
+  stroke: var(--cd-border-strong);
+  stroke-width: 1.25;
+}
+.resource-svg-book.status-broken rect,
+.resource-svg-book.status-revoked rect,
+.resource-svg-book.status-removed rect {
+  stroke: var(--cd-danger);
+  stroke-dasharray: 4 3;
+  fill: #fff8f7;
+}
+.resource-svg-book-title {
+  fill: var(--cd-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.resource-svg-book-sub {
+  fill: var(--cd-muted);
+  font-size: 11px;
+}
+.resource-svg-hub rect {
+  fill: var(--cd-primary);
+  stroke: var(--cd-primary);
+}
+.resource-svg-hub-title {
+  fill: var(--cd-on-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+.resource-svg-hub-sub {
+  fill: var(--cd-on-primary-muted);
+  font-size: 11px;
+}
+:deep(.resource-edge.status-removed) {
+  stroke: var(--cd-danger);
+  stroke-dasharray: 5 4;
+}
+:deep(#resource-arrow-danger path) {
+  fill: var(--cd-danger);
+}
 @media (min-width: 1024px) {
   .resource-masonry :deep(.mobile-card-collection__masonry) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .resource-stack-card {
@@ -1026,10 +1661,22 @@ onMounted(loadGovernance);
   .resource-stack-card dl { min-width: 0; }
   .resource-stack-card dl > div { min-width: 0; padding: 6px 8px; }
   .resource-stack-actions { display: flex; justify-content: flex-end; white-space: nowrap; }
-  .resource-stack-card--history { grid-template-columns: minmax(120px, .8fr) minmax(180px, 1fr) minmax(260px, 2fr); grid-template-rows: auto; }
+  .resource-stack-card--history { grid-template-columns: minmax(140px, .85fr) minmax(200px, 1.5fr) minmax(300px, 1.9fr); grid-template-rows: auto; }
+  .resource-history-meta { grid-template-columns: minmax(130px, 1.1fr) minmax(76px, .55fr) minmax(150px, 1.25fr); }
+}
+@media (max-width: 980px) {
+  .resource-history-tools,
+  .resource-graph-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resource-history-tools .resource-search-field,
+  .resource-graph-toolbar .resource-search-field { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
   .resource-governance-head, .resource-batch-toolbar, .resource-filter-bar, .resource-graph-tools { align-items: stretch; flex-wrap: wrap; }
+  .resource-history-tools,
+  .resource-graph-toolbar { grid-template-columns: 1fr; }
+  .resource-graph-subbar,
+  .resource-graph-subbar-right { align-items: stretch; width: 100%; }
+  .resource-graph-subbar .segmented-control { width: 100%; }
   .resource-batch-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .resource-batch-actions button:last-child { grid-column: 1 / -1; }
   .resource-governance-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

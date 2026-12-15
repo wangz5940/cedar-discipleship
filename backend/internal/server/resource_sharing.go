@@ -298,7 +298,14 @@ func (a *app) handleResourceImportHistory(w http.ResponseWriter, r *http.Request
 		return
 	}
 	limit, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("limit")))
-	events, err := a.assets.ImportHistory(r.Context(), groupID, limit)
+	keyword := strings.TrimSpace(r.URL.Query().Get("q"))
+	if keyword == "" {
+		keyword = strings.TrimSpace(r.URL.Query().Get("keyword"))
+	}
+	events, err := a.assets.ImportHistory(r.Context(), groupID, assetdomain.ImportHistoryFilter{
+		Limit:   limit,
+		Keyword: keyword,
+	})
 	if err != nil {
 		a.writeAssetError(w, err)
 		return

@@ -138,3 +138,91 @@ func assertTaskResourceDownloadable(
 		t.Fatalf("task resource changed after rejected removal: %+v", tasks)
 	}
 }
+
+func TestImportHistoryEnrichesMetadataAndFiltersByKeyword(t *testing.T) {
+	db := testdb.Open(t)
+	testdb.Exec(t, db, `INSERT INTO study_groups(id,code,name,created_at,updated_at)
+		VALUES (1,'source','CQ_生命3',NOW(),NOW()),(2,'target','CQ_真理1',NOW(),NOW());
+		INSERT INTO users(id,username,display_name,name_pinyin,created_at,updated_at)
+		VALUES (7,'hecong','合聪','hecong',NOW(),NOW());
+		INSERT INTO assets(id,group_id,category,title,original_name,storage_path,created_by,created_at,updated_at)
+		VALUES
+		  (10,1,'book','M3-0G101_谦卑内在生活','M3-0G101_谦卑内在生活.pdf','team-source-resources/objects/00000000000000000000000000000010/book.pdf',7,NOW(),NOW()),
+		  (11,2,'book','谦卑内在生活（本组名）','M3-0G101_谦卑内在生活.pdf','team-source-resources/objects/00000000000000000000000000000010/book.pdf',7,NOW(),NOW()),
+		  (12,1,'handout','100%_罗马书讲义','romans_100%.pdf','team-source-resources/objects/00000000000000000000000000000012/romans.pdf',7,NOW(),NOW()),
+		  (13,2,'handout','100%_罗马书讲义','romans_100%.pdf','team-source-resources/objects/00000000000000000000000000000012/romans.pdf',7,NOW(),NOW());
+		INSERT INTO asset_import_events(id,target_group_id,imported_asset_id,source_asset_id,event_type,actor_user_id,created_at)
+		VALUES
+		  (1,2,11,10,'imported',7,NOW()),
+		  (2,2,13,12,'removed',7,NOW())`)
+
+	repo := NewMySQLRepository(db)
+	all, err := repo.ImportHistory(t.Context(), 2, ImportHistoryFilter{})
+	if err != nil {
+		t.Fatalf("ImportHistory all: %v", err)
+	}
+	if len(all) != 2 {
+		t.Fatalf("all len = %d, want 2", len(all))
+	}
+	if all[1].ImportedAssetTitle != "谦卑内在生活（本组名）" || all[1].SourceAssetTitle != "M3-0G101_谦卑内在生活" || all[1].SourceGroupName != "CQ_生命3" || all[1].ActorName != "合聪" {
+		t.Fatalf("enriched event mismatch: %+v", all[1])
+	}
+
+	byTitle, err := repo.ImportHistory(t.Context(), 2, ImportHistoryFilter{Keyword: "谦卑"})
+	if err != nil || len(byTitle) != 1 || byTitle[0].ID != 1 {
+		t.Fatalf("filter by title: err=%v events=%+v", err, byTitle)
+	}
+	byID, err := repo.ImportHistory(t.Context(), 2, ImportHistoryFilter{Keyword: "#10"})
+	if err != nil || len(byID) != 1 || byID[0].ID != 1 {
+		t.Fatalf("filter by source id: err=%v events=%+v", err, byID)
+	}
+	byPercent, err := repo.ImportHistory(t.Context(), 2, ImportHistoryFilter{Keyword: "100%_"})
+	if err != nil || len(byPercent) != 1 || byPercent[0].ID != 2 {
+		t.Fatalf("filter by literal wildcard: err=%v events=%+v", err, byPercent)
+	}
+}
+
+func TestDependencyGraphEnrichesRelationsAndFiltersOrphanNodes(t *testing.T) {
+	db := testdb.Open(t)
+	testdb.Exec(t, db, `INSERT INTO study_groups(id,code,name,created_at,updated_at)
+		VALUES (1,'source','CQ_生命3',NOW(),NOW()),(2,'target','CQ_生命4',NOW(),NOW());
+		INSERT INTO assets(id,group_id,category,title,original_name,storage_path,created_by,created_at,updated_at)
+		VALUES
+		  (10,1,'book','M3-0G101_谦卑内在生活','M3-0G101_谦卑内在生活.pdf','team-source-resources/objects/00000000000000000000000000000010/book.pdf',1,NOW(),NOW()),
+		  (11,2,'book','谦卑内在生活 （每日灵修内容）','M3-0G101_谦卑内在生活.pdf','team-source-resources/objects/00000000000000000000000000000010/book.pdf',1,NOW(),NOW());
+		INSERT INTO asset_bindings(asset_id,group_id,resource_key,asset_kind,source_asset_id,imported_at,created_at,updated_at)
+		VALUES
+		  (10,1,'00000000000000000000000000000010','owned',NULL,NULL,NOW(),NOW()),
+		  (11,2,'00000000000000000000000000000011','imported',10,NOW(),NOW(),NOW());
+		INSERT INTO asset_share_grants(asset_id,owner_group_id,consumer_group_id,permission,status,created_by,created_at)
+		VALUES (10,1,NULL,'import','active',1,NOW());
+		INSERT INTO asset_dependencies(id,consumer_group_id,consumer_asset_id,provider_group_id,provider_asset_id,dependency_type,status,created_at,updated_at)
+		VALUES (5,2,11,1,10,'import','active',NOW(),NOW())`)
+
+	repo := NewMySQLRepository(db)
+	graph, err := repo.DependencyGraph(t.Context(), 2, false, DependencyFilter{Strength: "all"})
+	if err != nil {
+		t.Fatalf("DependencyGraph: %v", err)
+	}
+	if graph.ScopeGroupID != 2 || graph.ScopeGroupName != "CQ_生命4" {
+		t.Fatalf("scope mismatch: %+v", graph)
+	}
+	if len(graph.Edges) != 1 {
+		t.Fatalf("edges len = %d, want 1", len(graph.Edges))
+	}
+	edge := graph.Edges[0]
+	if edge.SourceGroupName != "CQ_生命3" || edge.TargetGroupName != "CQ_生命4" ||
+		edge.SourceAssetID != 10 || edge.SourceAssetTitle != "M3-0G101_谦卑内在生活" ||
+		edge.TargetAssetID != 11 || edge.TargetAssetTitle != "谦卑内在生活 （每日灵修内容）" ||
+		edge.Category != "book" || edge.Status != "active" {
+		t.Fatalf("unexpected enriched edge: %+v", edge)
+	}
+
+	strongGraph, err := repo.DependencyGraph(t.Context(), 2, false, DependencyFilter{Strength: "strong"})
+	if err != nil {
+		t.Fatalf("DependencyGraph strong: %v", err)
+	}
+	if len(strongGraph.Edges) != 0 || len(strongGraph.Nodes) != 0 || strongGraph.Metrics.Imports != 0 {
+		t.Fatalf("expected pruned graph for unmatched strength filter, got %+v", strongGraph)
+	}
+}

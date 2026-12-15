@@ -210,12 +210,12 @@ func (s *Service) Import(ctx context.Context, targetGroupID, actorID uint64, inp
 	return &vo, nil
 }
 
-func (s *Service) ImportHistory(ctx context.Context, groupID uint64, limit int) ([]ImportEvent, error) {
+func (s *Service) ImportHistory(ctx context.Context, groupID uint64, filter ImportHistoryFilter) ([]ImportEvent, error) {
 	repo, err := s.sharingRepo()
 	if err != nil {
 		return nil, err
 	}
-	return repo.ImportHistory(ctx, groupID, limit)
+	return repo.ImportHistory(ctx, groupID, filter)
 }
 
 func (s *Service) Rename(ctx context.Context, groupID, assetID uint64, input RenameInput) (*AssetVO, error) {

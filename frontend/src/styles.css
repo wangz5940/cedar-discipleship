@@ -4254,8 +4254,9 @@ button.ministry-join-button {
 }
 
 .resource-graph-canvas svg {
+  display: block;
   min-width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .resource-edge {

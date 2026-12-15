@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"time"
 )
@@ -160,8 +161,12 @@ func (r *MySQLRepository) DependencyGraph(
 	if isSuperAdmin && filter.GroupID > 0 {
 		scopeGroupID = filter.GroupID
 	}
-	query := `SELECT d.id,d.consumer_group_id,cg.name,d.consumer_asset_id,ca.title,ca.category,
-		d.provider_group_id,pg.name,d.provider_asset_id,pa.title,pa.category,
+	var scopeGroupName string
+	if err := r.db.QueryRowContext(ctx, `SELECT name FROM study_groups WHERE id=?`, scopeGroupID).Scan(&scopeGroupName); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	query := `SELECT d.id,d.consumer_group_id,cg.name,d.consumer_asset_id,ca.title,ca.original_name,ca.category,
+		d.provider_group_id,pg.name,d.provider_asset_id,pa.title,pa.original_name,pa.category,d.updated_at,
 		CASE
 		  WHEN d.status<>'active' THEN d.status
 		  WHEN cb.deleted_at IS NOT NULL OR pb.deleted_at IS NOT NULL THEN 'broken'
@@ -190,22 +195,29 @@ func (r *MySQLRepository) DependencyGraph(
 	}
 	defer rows.Close()
 
-	graph := &DependencyGraph{Nodes: []DependencyNode{}, Edges: []DependencyEdge{}}
+	graph := &DependencyGraph{
+		ScopeGroupID:   scopeGroupID,
+		ScopeGroupName: scopeGroupName,
+		Nodes:          []DependencyNode{},
+		Edges:          []DependencyEdge{},
+	}
 	nodes := map[string]DependencyNode{}
-	providers := map[uint64]bool{}
 	pairStrength := map[string]int{}
 	type rawEdge struct {
-		edge DependencyEdge
-		pair string
+		edge              DependencyEdge
+		pair              string
+		providerGroupNode string
+		consumerGroupNode string
 	}
 	rawEdges := []rawEdge{}
 	for rows.Next() {
 		var dependencyID, consumerGroupID, consumerAssetID, providerGroupID, providerAssetID uint64
-		var consumerGroupName, consumerTitle, consumerCategory string
-		var providerGroupName, providerTitle, providerCategory, status string
+		var consumerGroupName, consumerTitle, consumerOriginalName, consumerCategory string
+		var providerGroupName, providerTitle, providerOriginalName, providerCategory, status string
+		var updatedAt sql.NullTime
 		if err := rows.Scan(
-			&dependencyID, &consumerGroupID, &consumerGroupName, &consumerAssetID, &consumerTitle, &consumerCategory,
-			&providerGroupID, &providerGroupName, &providerAssetID, &providerTitle, &providerCategory, &status,
+			&dependencyID, &consumerGroupID, &consumerGroupName, &consumerAssetID, &consumerTitle, &consumerOriginalName, &consumerCategory,
+			&providerGroupID, &providerGroupName, &providerAssetID, &providerTitle, &providerOriginalName, &providerCategory, &updatedAt, &status,
 		); err != nil {
 			return nil, err
 		}
@@ -219,31 +231,72 @@ func (r *MySQLRepository) DependencyGraph(
 		nodes[consumerAssetNode] = DependencyNode{ID: consumerAssetNode, Kind: "asset", Label: consumerTitle, Type: consumerCategory, GroupID: consumerGroupID, AssetID: consumerAssetID}
 		pair := fmt.Sprintf("%d:%d", providerGroupID, consumerGroupID)
 		pairStrength[pair]++
-		rawEdges = append(rawEdges, rawEdge{
-			pair: pair,
-			edge: DependencyEdge{
-				ID: "dependency:" + strconv.FormatUint(dependencyID, 10), Source: providerAssetNode, Target: consumerAssetNode,
-				SourceGroupID: providerGroupID, TargetGroupID: consumerGroupID, Status: status,
-			},
-		})
-		providers[providerAssetID] = true
-		graph.Metrics.Imports++
-		if status != "active" {
-			graph.Metrics.BrokenReferences++
+		edge := DependencyEdge{
+			ID:                 "dependency:" + strconv.FormatUint(dependencyID, 10),
+			Source:             providerAssetNode,
+			Target:             consumerAssetNode,
+			SourceGroupID:      providerGroupID,
+			SourceGroupName:    providerGroupName,
+			TargetGroupID:      consumerGroupID,
+			TargetGroupName:    consumerGroupName,
+			SourceAssetID:      providerAssetID,
+			SourceAssetTitle:   providerTitle,
+			SourceOriginalName: providerOriginalName,
+			TargetAssetID:      consumerAssetID,
+			TargetAssetTitle:   consumerTitle,
+			TargetOriginalName: consumerOriginalName,
+			Category:           firstNonEmpty(consumerCategory, providerCategory),
+			Status:             status,
 		}
+		if updatedAt.Valid {
+			ts := updatedAt.Time
+			edge.UpdatedAt = &ts
+		}
+		rawEdges = append(rawEdges, rawEdge{
+			pair:              pair,
+			edge:              edge,
+			providerGroupNode: providerGroupNode,
+			consumerGroupNode: consumerGroupNode,
+		})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+	keptNodeIDs := map[string]bool{}
+	providers := map[uint64]bool{}
 	for _, raw := range rawEdges {
 		raw.edge.Strength = pairStrength[raw.pair]
 		if matchesStrength(raw.edge.Strength, filter.Strength) {
 			graph.Edges = append(graph.Edges, raw.edge)
+			keptNodeIDs[raw.providerGroupNode] = true
+			keptNodeIDs[raw.consumerGroupNode] = true
+			keptNodeIDs[raw.edge.Source] = true
+			keptNodeIDs[raw.edge.Target] = true
+			providers[raw.edge.SourceAssetID] = true
+			graph.Metrics.Imports++
+			if raw.edge.Status != "active" {
+				graph.Metrics.BrokenReferences++
+			}
 		}
 	}
-	for _, node := range nodes {
-		graph.Nodes = append(graph.Nodes, node)
+	for id, node := range nodes {
+		if keptNodeIDs[id] {
+			graph.Nodes = append(graph.Nodes, node)
+		}
 	}
+	sort.Slice(graph.Nodes, func(i, j int) bool {
+		left, right := graph.Nodes[i], graph.Nodes[j]
+		if left.Kind != right.Kind {
+			return left.Kind == "group"
+		}
+		if left.GroupID != right.GroupID {
+			return left.GroupID < right.GroupID
+		}
+		if left.Label != right.Label {
+			return left.Label < right.Label
+		}
+		return left.AssetID < right.AssetID
+	})
 	graph.Metrics.Dependents = len(providers)
 	if len(graph.Edges) > 0 {
 		graph.Metrics.MaxDepth = 1

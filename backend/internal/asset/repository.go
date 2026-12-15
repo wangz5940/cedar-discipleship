@@ -28,7 +28,7 @@ type SharingRepository interface {
 	SharedResources(ctx context.Context, targetGroupID uint64, filter SharedFilter) ([]SharedResource, error)
 	ImportPreview(ctx context.Context, targetGroupID, sourceAssetID uint64) (*ImportPreview, error)
 	Import(ctx context.Context, targetGroupID, actorID uint64, input ImportInput, at time.Time) (*Asset, error)
-	ImportHistory(ctx context.Context, groupID uint64, limit int) ([]ImportEvent, error)
+	ImportHistory(ctx context.Context, groupID uint64, filter ImportHistoryFilter) ([]ImportEvent, error)
 	RemoveImport(ctx context.Context, groupID, importedAssetID, actorID uint64, at time.Time) error
 	DependencyGraph(ctx context.Context, groupID uint64, isSuperAdmin bool, filter DependencyFilter) (*DependencyGraph, error)
 	BatchSaveShareSettings(ctx context.Context, groupID, actorID uint64, input BatchShareInput, at time.Time) (*BatchShareResult, error)
