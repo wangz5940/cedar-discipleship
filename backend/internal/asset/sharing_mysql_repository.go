@@ -7,6 +7,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -402,12 +404,65 @@ func (r *MySQLRepository) importTx(
 	return importedAssetID, nil
 }
 
-func (r *MySQLRepository) ImportHistory(ctx context.Context, groupID uint64, limit int) ([]ImportEvent, error) {
+var sqlLikeReplacer = strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
+
+func escapeSQLLike(value string) string {
+	return "%" + sqlLikeReplacer.Replace(strings.ToLower(strings.TrimSpace(value))) + "%"
+}
+
+func (r *MySQLRepository) ImportHistory(ctx context.Context, groupID uint64, filter ImportHistoryFilter) ([]ImportEvent, error) {
+	limit := filter.Limit
 	if limit <= 0 || limit > 500 {
-		limit = 100
+		limit = 500
 	}
-	rows, err := r.db.QueryContext(ctx, `SELECT id,target_group_id,imported_asset_id,source_asset_id,event_type,actor_user_id,COALESCE(CAST(detail AS CHAR),''),created_at
-		FROM asset_import_events WHERE target_group_id=? ORDER BY id DESC LIMIT ?`, groupID, limit)
+	query := `SELECT
+		e.id,
+		e.target_group_id,
+		COALESCE(tg.name,''),
+		e.imported_asset_id,
+		COALESCE(ia.title,''),
+		COALESCE(ia.original_name,''),
+		COALESCE(ia.category,''),
+		e.source_asset_id,
+		COALESCE(sa.group_id,0),
+		COALESCE(sg.name,''),
+		COALESCE(sa.title,''),
+		COALESCE(sa.original_name,''),
+		COALESCE(sa.category,''),
+		e.event_type,
+		e.actor_user_id,
+		COALESCE(NULLIF(u.display_name,''),u.username,''),
+		COALESCE(CAST(e.detail AS CHAR),''),
+		e.created_at
+	FROM asset_import_events e
+	LEFT JOIN study_groups tg ON tg.id=e.target_group_id
+	LEFT JOIN assets ia ON ia.id=e.imported_asset_id
+	LEFT JOIN assets sa ON sa.id=e.source_asset_id
+	LEFT JOIN study_groups sg ON sg.id=sa.group_id
+	LEFT JOIN users u ON u.id=e.actor_user_id
+	WHERE e.target_group_id=?`
+	args := []any{groupID}
+	if keyword := strings.TrimSpace(filter.Keyword); keyword != "" {
+		likePattern := escapeSQLLike(keyword)
+		conds := []string{
+			"LOWER(COALESCE(ia.title,'')) LIKE ? ESCAPE '!'",
+			"LOWER(COALESCE(ia.original_name,'')) LIKE ? ESCAPE '!'",
+			"LOWER(COALESCE(sa.title,'')) LIKE ? ESCAPE '!'",
+			"LOWER(COALESCE(sa.original_name,'')) LIKE ? ESCAPE '!'",
+			"LOWER(COALESCE(sg.name,'')) LIKE ? ESCAPE '!'",
+			"LOWER(COALESCE(NULLIF(u.display_name,''),u.username,'')) LIKE ? ESCAPE '!'",
+		}
+		args = append(args, likePattern, likePattern, likePattern, likePattern, likePattern, likePattern)
+		idText := strings.TrimPrefix(keyword, "#")
+		if numericID, err := strconv.ParseUint(idText, 10, 64); err == nil && numericID > 0 {
+			conds = append(conds, "e.source_asset_id=?", "e.imported_asset_id=?")
+			args = append(args, numericID, numericID)
+		}
+		query += " AND (" + strings.Join(conds, " OR ") + ")"
+	}
+	query += " ORDER BY e.id DESC LIMIT ?"
+	args = append(args, limit)
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -415,7 +470,26 @@ func (r *MySQLRepository) ImportHistory(ctx context.Context, groupID uint64, lim
 	items := []ImportEvent{}
 	for rows.Next() {
 		var item ImportEvent
-		if err := rows.Scan(&item.ID, &item.TargetGroupID, &item.ImportedAssetID, &item.SourceAssetID, &item.EventType, &item.ActorUserID, &item.Detail, &item.CreatedAt); err != nil {
+		if err := rows.Scan(
+			&item.ID,
+			&item.TargetGroupID,
+			&item.TargetGroupName,
+			&item.ImportedAssetID,
+			&item.ImportedAssetTitle,
+			&item.ImportedOriginalName,
+			&item.ImportedCategory,
+			&item.SourceAssetID,
+			&item.SourceGroupID,
+			&item.SourceGroupName,
+			&item.SourceAssetTitle,
+			&item.SourceOriginalName,
+			&item.SourceCategory,
+			&item.EventType,
+			&item.ActorUserID,
+			&item.ActorName,
+			&item.Detail,
+			&item.CreatedAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, item)
