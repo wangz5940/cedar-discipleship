@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 
 	"github.com/go-sql-driver/mysql"
 )
@@ -24,12 +25,16 @@ func (s *Service) Create(ctx context.Context, record *Record, actorID uint64) (u
 	}
 	switch record.TaskType {
 	case "daily_devotion", "daily_scripture", "daily_verse":
-		record.Part = ""
+		if record.TaskType == "daily_scripture" {
+			record.Part = truncate(strings.TrimSpace(record.Part), 64)
+		} else {
+			record.Part = ""
+		}
 		record.TaskID, record.WeekID = 0, 0
 		if record.TaskType == "daily_verse" && record.PeriodStart != "" {
 			return s.repo.Create(ctx, record, actorID)
 		}
-		existingID, err := s.repo.FindExistingDaily(ctx, record.GroupID, record.UserID, record.TaskType, record.LogicalDate)
+		existingID, err := s.repo.FindExistingDaily(ctx, record.GroupID, record.UserID, record.TaskType, record.LogicalDate, record.Part)
 		if err == nil {
 			return existingID, true, nil
 		}
@@ -70,7 +75,7 @@ func (s *Service) Create(ctx context.Context, record *Record, actorID uint64) (u
 			findErr := sql.ErrNoRows
 			switch record.TaskType {
 			case "daily_devotion", "daily_scripture", "daily_verse":
-				existingID, findErr = s.repo.FindExistingDaily(ctx, record.GroupID, record.UserID, record.TaskType, record.LogicalDate)
+				existingID, findErr = s.repo.FindExistingDaily(ctx, record.GroupID, record.UserID, record.TaskType, record.LogicalDate, record.Part)
 			case "weekly_video":
 				existingID, findErr = s.repo.FindExistingWeeklyTask(ctx, record.GroupID, record.UserID, record.TaskID, record.WeekID, record.TaskType)
 			}

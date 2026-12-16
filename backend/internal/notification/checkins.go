@@ -22,6 +22,7 @@ type Entry struct {
 	UserID    uint64
 	Name      string
 	TaskType  string
+	Part      string
 	BookName  string
 	MediaKind string
 }
@@ -68,6 +69,9 @@ func formatCheckins(entries []Entry, recordID uint64, daily, separateDaily, dail
 				key, label = "daily_devotion", "灵修"
 			case "daily_scripture":
 				key, label = "daily_scripture", "读经"
+				if part := strings.TrimSpace(entry.Part); part != "" {
+					key = "daily_scripture:" + part
+				}
 			case "daily_verse":
 				key, label = "daily_verse", "背经"
 			}

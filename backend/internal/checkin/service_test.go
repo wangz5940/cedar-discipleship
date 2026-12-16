@@ -207,6 +207,7 @@ func TestServiceCreateRejectsInvalidWeeklyTarget(t *testing.T) {
 
 type fakeRepository struct {
 	existingDailyID         uint64
+	dailyPart               string
 	existingDailyErr        error
 	createErr               error
 	onCreate                func()
@@ -218,7 +219,8 @@ type fakeRepository struct {
 	createCalled            bool
 }
 
-func (r *fakeRepository) FindExistingDaily(ctx context.Context, groupID, userID uint64, taskType, logicalDate string) (uint64, error) {
+func (r *fakeRepository) FindExistingDaily(ctx context.Context, groupID, userID uint64, taskType, logicalDate, part string) (uint64, error) {
+	r.dailyPart = part
 	if r.existingDailyErr != nil {
 		return 0, r.existingDailyErr
 	}
@@ -259,4 +261,17 @@ func (r *fakeRepository) DeleteAny(ctx context.Context, groupID, recordID uint64
 
 func (r *fakeRepository) List(ctx context.Context, groupID uint64, from, to string, userID uint64, limit int) ([]Record, error) {
 	return nil, nil
+}
+
+func TestDailyScripturePreservesPart(t *testing.T) {
+	repo := &fakeRepository{existingDailyErr: sql.ErrNoRows, createID: 55}
+	service := NewService(repo)
+	record := &Record{GroupID: 1, UserID: 2, TaskType: "daily_scripture", LogicalDate: "2026-09-20", Part: " sc_plan_1 "}
+	id, existing, err := service.Create(t.Context(), record, 2)
+	if err != nil || existing || id != 55 {
+		t.Fatalf("Create = (%d, %v, %v), want (55, false, nil)", id, existing, err)
+	}
+	if record.Part != "sc_plan_1" || repo.dailyPart != "sc_plan_1" {
+		t.Fatalf("Part = %q / %q, want sc_plan_1", record.Part, repo.dailyPart)
+	}
 }

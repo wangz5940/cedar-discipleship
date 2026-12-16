@@ -232,8 +232,8 @@ async function exportStatsChart() {
                 <!-- Multiple Links if Daily Devotion has multiple -->
                 <div v-if="visibleTaskContentLinks(task).length > 1" class="task-materials">
                   <button
-                    v-for="link in visibleTaskContentLinks(task)"
-                    :key="`${link.label}:${link.url}`"
+                    v-for="(link, linkIndex) in visibleTaskContentLinks(task)"
+                    :key="`${link.label}:${link.url}:${linkIndex}`"
                     class="quiet task-material-link"
                     type="button"
                     :title="link.title || link.label"

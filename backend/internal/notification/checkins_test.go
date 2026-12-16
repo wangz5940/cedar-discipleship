@@ -197,3 +197,16 @@ func TestSplitMessage(t *testing.T) {
 		t.Fatal("split lost unbroken Unicode content")
 	}
 }
+
+func TestFormatCheckinsKeepsDistinctIndependentScriptureParts(t *testing.T) {
+	entries := []Entry{
+		{RecordID: 1, UserID: 10, Name: "张三", TaskType: "daily_devotion"},
+		{RecordID: 2, UserID: 10, Name: "张三", TaskType: "daily_scripture", Part: ""},
+		{RecordID: 3, UserID: 10, Name: "张三", TaskType: "daily_scripture", Part: "sc_2"},
+	}
+	got := formatCheckins(entries, 3, true, true, false)
+	want := "每日灵修\n1 张三 灵修 读经 【新】读经"
+	if got != want {
+		t.Fatalf("formatCheckins = %q, want %q", got, want)
+	}
+}

@@ -171,7 +171,7 @@ func (s *CheckinSource) periodSnapshot(ctx context.Context, event Event, start, 
 			}
 		}
 		dailyVerse = learning.DailyTaskTypeEnabledOnDate(settings, "daily_verse", start)
-		separateDaily = dailyVerse || learning.SeparateDailyCheckins(settings)
+		separateDaily = dailyVerse || learning.SeparateDailyCheckins(settings) || learning.DailyTaskTypeEnabledOnDate(settings, "daily_scripture", start)
 	}
 	where := "c.task_type IN ('daily_devotion','daily_scripture','daily_verse')"
 	period := "c.logical_date BETWEEN ? AND ?"
@@ -204,7 +204,7 @@ func (s *CheckinSource) periodSnapshot(ctx context.Context, event Event, start, 
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT c.id,c.user_id,
 		       COALESCE(NULLIF(m.member_name,''),NULLIF(u.display_name,''),u.username),
-		       c.task_type,COALESCE(t.title,''),COALESCE(t.content,''),
+		       c.task_type,COALESCE(c.part,''),COALESCE(t.title,''),COALESCE(t.content,''),
 		       COALESCE(media_asset.title,''),COALESCE(media_asset.mime_type,''),COALESCE(media_asset.original_name,'')
 		FROM checkin_records c
 		JOIN users u ON u.id=c.user_id
@@ -235,6 +235,7 @@ func (s *CheckinSource) periodSnapshot(ctx context.Context, event Event, start, 
 			&entry.UserID,
 			&entry.Name,
 			&entry.TaskType,
+			&entry.Part,
 			&title,
 			&content,
 			&assetTitle,

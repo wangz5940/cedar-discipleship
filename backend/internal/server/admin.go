@@ -49,6 +49,10 @@ func (a *app) handleAdminSaveLearningConfig(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "invalid_daily_verse")
 		return
 	}
+	if errors.Is(err, learningdomain.ErrInvalidDailyScripture) {
+		writeError(w, http.StatusBadRequest, "invalid_daily_scripture")
+		return
+	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "learning_config_save_failed")
 		return

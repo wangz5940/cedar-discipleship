@@ -1,3 +1,9 @@
+import {
+  type BibleReadingPlan,
+  bibleReadingPlanDays,
+  bibleReadingPlanId,
+  getLoadedBibleReadingPlan,
+} from './biblePlan';
 import { bibleBookReferences } from './content';
 import {
   dayOffsetFrom,
@@ -203,19 +209,111 @@ export type ScriptureChapter = {
   chapter: number;
 };
 
+export type DailyScriptureItem = DailyScheduleConfig & {
+  id: string;
+  enabled: boolean;
+  checkin_mode: 'merged' | 'independent';
+  schedule_mode: 'chapters' | 'plan';
+  plan_days?: number;
+  plan_id?: string;
+};
+
+export function normalizeDailyScriptureItems(scripture: unknown): DailyScriptureItem[] {
+  if (!scripture || typeof scripture !== 'object' || Array.isArray(scripture)) {
+    return [{
+      id: '',
+      enabled: true,
+      checkin_mode: 'merged',
+      schedule_mode: 'chapters',
+    }];
+  }
+  const raw = scripture as Record<string, unknown>;
+  if (Array.isArray(raw.items)) {
+    return raw.items
+      .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+      .map((item) => {
+        const scheduleMode = String(item.schedule_mode || '').trim() === 'plan' ? 'plan' : 'chapters';
+        const planDays = scheduleMode === 'plan' ? (bibleReadingPlanDays(item.plan_days || item.plan_id) || 365) : undefined;
+        return {
+          ...item,
+          id: String(item.id || '').trim(),
+          enabled: item.enabled !== false,
+          checkin_mode: String(item.checkin_mode || '').trim() === 'independent' ? 'independent' : 'merged',
+          schedule_mode: scheduleMode,
+          ...(planDays ? { plan_days: planDays, plan_id: bibleReadingPlanId(planDays) } : {}),
+        };
+      });
+  }
+  const scheduleMode = String(raw.schedule_mode || '').trim() === 'plan' ? 'plan' : 'chapters';
+  const planDays = scheduleMode === 'plan' ? (bibleReadingPlanDays(raw.plan_days || raw.plan_id) || 365) : undefined;
+  return [{
+    ...raw,
+    id: '',
+    enabled: raw.enabled !== false,
+    checkin_mode: 'merged',
+    schedule_mode: scheduleMode,
+    ...(planDays ? { plan_days: planDays, plan_id: bibleReadingPlanId(planDays) } : {}),
+  }];
+}
+
+export function isDailyScriptureItemActiveOnDate(item: DailyScheduleConfig, date: string): boolean {
+  if (!item || item.enabled === false) return false;
+  if (!date) return true;
+  const effective = resolveEffectiveSchedule(item, date, ['start_date']);
+  if (effective.enabled === false) return false;
+  const start = String(effective.start_date || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(start)) {
+    return date >= start;
+  }
+  return true;
+}
+
+export function scripturePlanIdsForSettings(settings: unknown, date: string): string[] {
+  const daily = (settings as Record<string, any>)?.task_sections?.daily;
+  const scripture = daily?.scripture;
+  if (scripture && scripture.enabled === false) return [];
+  const items = normalizeDailyScriptureItems(scripture);
+  const ids = new Set<string>();
+  for (const item of items) {
+    if (item.enabled === false) continue;
+    const effective = resolveEffectiveSchedule(item, date, ['start_date']);
+    if (String(effective.schedule_mode || '').trim() === 'plan') {
+      const id = bibleReadingPlanId(effective.plan_days || effective.plan_id);
+      if (id) ids.add(id);
+    }
+  }
+  return [...ids];
+}
+
 export function scriptureChaptersForDate(
   config: DailyScheduleConfig,
   date: string,
+  plan?: BibleReadingPlan | null,
 ): ScriptureChapter[] {
   const effective = resolveEffectiveSchedule(config, date, ['start_date']);
   if (String(effective.type || '') === 'checkin') return [];
   const startDate = String(effective.start_date || date);
+  const daysSinceStart = dayOffsetFrom(startDate, date);
+  if (daysSinceStart < 0) return [];
+
+  if (String(effective.schedule_mode || '').trim() === 'plan') {
+    const resolvedPlan = plan || getLoadedBibleReadingPlan(effective.plan_days || effective.plan_id);
+    if (!resolvedPlan || !Array.isArray(resolvedPlan.days) || !resolvedPlan.days.length) return [];
+    const dayEntry = resolvedPlan.days[daysSinceStart % resolvedPlan.days.length];
+    const chapters = Array.isArray(dayEntry?.chapters) ? dayEntry.chapters : [];
+    return chapters
+      .map((item) => ({
+        bookName: String(item?.book || '').trim(),
+        bookId: String(item?.book_id || '').trim(),
+        chapter: Number(item?.chapter || 0),
+      }))
+      .filter((item) => item.bookName && item.bookId && item.chapter > 0);
+  }
+
   const chaptersPerDay = Math.max(1, Number(effective.chapters_per_day || 1));
   const books = normalizeScriptureBooks(effective);
   if (!books.length) return [];
 
-  const daysSinceStart = dayOffsetFrom(startDate, date);
-  if (daysSinceStart < 0) return [];
   const initial = books.flatMap((book, index) => {
     const first = index === 0 ? Math.max(1, Number(effective.start_chapter || 1)) : 1;
     return Array.from({ length: Math.max(0, book.chapters - first + 1) }, (_, offset) => ({

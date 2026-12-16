@@ -4,12 +4,15 @@ import {
   dailyDevotionPlanForDate,
   dailyDevotionPlanMode,
   dailyDevotionPlans,
+  isDailyScriptureItemActiveOnDate,
   nextDailyDevotionPlan,
+  normalizeDailyScriptureItems,
   numberedSectionForDate,
   pdfPageForDate,
   removeDailyDevotionPlan,
   resolveEffectiveSchedule,
   scriptureChaptersForDate,
+  scripturePlanIdsForSettings,
   upsertDailyDevotionPlan,
 } from './dailySchedule';
 
@@ -266,4 +269,141 @@ it('continues through Revelation into Genesis within a day and across repeated f
   const onePerDay = { ...config, chapters_per_day: 1 };
   const nextCycleDate = new Date(Date.UTC(2026, 8, 22 + 1 + 1189 * 2)).toISOString().slice(0, 10);
   expect(scriptureChaptersForDate(onePerDay, nextCycleDate)).toEqual([{ bookName: '创世记', bookId: '1', chapter: 1 }]);
+});
+
+describe('multi-setting daily scripture and balanced reading plans', () => {
+  const samplePlan = {
+    id: 'cuv-30-balanced',
+    days_count: 3,
+    days: [
+      {
+        day: 1,
+        chapters: [
+          { book_id: '1', book: '创世记', chapter: 1 },
+          { book_id: '19', book: '诗篇', chapter: 1 },
+        ],
+      },
+      {
+        day: 2,
+        chapters: [
+          { book_id: '1', book: '创世记', chapter: 2 },
+        ],
+      },
+      {
+        day: 3,
+        chapters: [
+          { book_id: '66', book: '启示录', chapter: 22 },
+        ],
+      },
+    ],
+  };
+
+  it('normalizes legacy single-object scripture and multi-item scripture configs', () => {
+    const legacy = normalizeDailyScriptureItems({
+      enabled: true,
+      book: '马太福音',
+      book_id: '40',
+      start_date: '2026-09-01',
+    });
+    expect(legacy).toHaveLength(1);
+    expect(legacy[0]).toMatchObject({
+      id: '',
+      enabled: true,
+      checkin_mode: 'merged',
+      schedule_mode: 'chapters',
+      book: '马太福音',
+    });
+
+    const multi = normalizeDailyScriptureItems({
+      enabled: true,
+      items: [
+        { id: 'sc_1', checkin_mode: 'merged', schedule_mode: 'plan', plan_days: 180 },
+        { id: 'sc_2', checkin_mode: 'independent', schedule_mode: 'plan', plan_id: 'cuv-90-balanced' },
+      ],
+    });
+    expect(multi).toEqual([
+      expect.objectContaining({
+        id: 'sc_1',
+        enabled: true,
+        checkin_mode: 'merged',
+        schedule_mode: 'plan',
+        plan_days: 180,
+        plan_id: 'cuv-180-balanced',
+      }),
+      expect.objectContaining({
+        id: 'sc_2',
+        enabled: true,
+        checkin_mode: 'independent',
+        schedule_mode: 'plan',
+        plan_days: 90,
+        plan_id: 'cuv-90-balanced',
+      }),
+    ]);
+  });
+
+  it('resolves plan chapters by day offset, wraps around after the final day, and respects schedule history', () => {
+    const item = {
+      id: 'sc_plan',
+      schedule_mode: 'plan',
+      plan_days: 30,
+      plan_id: 'cuv-30-balanced',
+      start_date: '2026-09-10',
+      schedule_history: [
+        {
+          schedule_mode: 'chapters',
+          start_date: '2026-09-01',
+          book: '约翰福音',
+          book_id: '43',
+          max_chapters: 21,
+          start_chapter: 1,
+          chapters_per_day: 1,
+        },
+      ],
+    };
+
+    expect(scriptureChaptersForDate(item, '2026-08-31', samplePlan)).toEqual([]);
+    expect(scriptureChaptersForDate(item, '2026-09-03', samplePlan)).toEqual([
+      { bookName: '约翰福音', bookId: '43', chapter: 3 },
+    ]);
+    expect(scriptureChaptersForDate(item, '2026-09-10', samplePlan)).toEqual([
+      { bookName: '创世记', bookId: '1', chapter: 1 },
+      { bookName: '诗篇', bookId: '19', chapter: 1 },
+    ]);
+    expect(scriptureChaptersForDate(item, '2026-09-12', samplePlan)).toEqual([
+      { bookName: '启示录', bookId: '66', chapter: 22 },
+    ]);
+    // Wraps back to day 1 on day offset 3.
+    expect(scriptureChaptersForDate(item, '2026-09-13', samplePlan)).toEqual([
+      { bookName: '创世记', bookId: '1', chapter: 1 },
+      { bookName: '诗篇', bookId: '19', chapter: 1 },
+    ]);
+  });
+
+  it('checks per-item active dates and extracts required plan ids from settings', () => {
+    expect(isDailyScriptureItemActiveOnDate({ enabled: true, start_date: '2026-09-10' }, '2026-09-09')).toBe(false);
+    expect(isDailyScriptureItemActiveOnDate({ enabled: true, start_date: '2026-09-10' }, '2026-09-10')).toBe(true);
+    expect(isDailyScriptureItemActiveOnDate({ enabled: false, start_date: '2026-09-10' }, '2026-09-10')).toBe(false);
+
+    const settings = {
+      task_sections: {
+        daily: {
+          scripture: {
+            enabled: true,
+            items: [
+              { id: 'sc_1', schedule_mode: 'plan', plan_days: 365, start_date: '2026-09-01' },
+              { id: 'sc_2', schedule_mode: 'plan', plan_days: 60, start_date: '2026-09-01' },
+              { id: 'sc_3', schedule_mode: 'chapters', book: '创世记', book_id: '1', start_date: '2026-09-01' },
+            ],
+          },
+        },
+      },
+    };
+    expect(scripturePlanIdsForSettings(settings, '2026-09-10')).toEqual([
+      'cuv-365-balanced',
+      'cuv-60-balanced',
+    ]);
+    expect(scripturePlanIdsForSettings({
+      task_sections: { daily: { scripture: { ...settings.task_sections.daily.scripture, enabled: false } } },
+    }, '2026-09-10')).toEqual([]);
+  });
 });

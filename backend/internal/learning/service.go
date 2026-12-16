@@ -611,10 +611,9 @@ func DailyTaskEnabled(settings map[string]any) bool {
 		return true
 	}
 	devotion, devotionExists := nestedMap(daily, "devotion")
-	scripture, scriptureExists := nestedMap(daily, "scripture")
 	devotionEnabled := !devotionExists || mapBool(devotion, "enabled", true)
-	scriptureEnabled := !scriptureExists || mapBool(scripture, "enabled", true)
-	return devotionEnabled || scriptureEnabled
+	mergedScriptures, independentScriptures := dailyScriptureEnabledItems(settings)
+	return devotionEnabled || len(mergedScriptures) > 0 || len(independentScriptures) > 0
 }
 
 func todayTaskID(taskType string, taskID uint64, title string) string {
@@ -767,6 +766,12 @@ func matchingTodayRecord(task TodayTaskVO, records []TodayRecord, date string) *
 			continue
 		}
 		if record.LogicalDate != date {
+			continue
+		}
+		if task.Type == "daily_scripture" {
+			if record.Part == task.Part {
+				return record
+			}
 			continue
 		}
 		if task.TaskID > 0 && record.TaskID != nil && *record.TaskID == task.TaskID {
