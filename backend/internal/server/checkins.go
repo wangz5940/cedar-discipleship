@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	checkindomain "agp/backend/internal/checkin"
@@ -32,11 +31,7 @@ func (a *app) createAdmittedCheckin(
 		if err != nil {
 			return 0, false, fmt.Errorf("%w: %w", errCheckinConfig, err)
 		}
-		if record.TaskType == "daily_scripture" {
-			record.Part = strings.TrimSpace(record.Part)
-		} else {
-			record.Part = ""
-		}
+		record.Part = learningdomain.NormalizeDailyTaskPart(settings, record.TaskType, record.Part)
 		if !learningdomain.DailyTaskEnabledOnDate(settings, record.TaskType, record.Part, record.LogicalDate) {
 			return 0, false, errDailyTaskDisabled
 		}

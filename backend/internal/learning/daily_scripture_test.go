@@ -255,3 +255,41 @@ func TestPreserveDailyScheduleHistoryForScriptureItems(t *testing.T) {
 		t.Fatal("new item 1 should not be enabled before its start_date")
 	}
 }
+
+func TestNormalizeDailyTaskPartPreservesLegacyAndIndependentSemantics(t *testing.T) {
+	legacySeparate := map[string]any{
+		"task_sections": map[string]any{
+			"daily": map[string]any{
+				"checkin_mode": "separate",
+				"devotion":     map[string]any{"enabled": false},
+				"scripture":    map[string]any{"enabled": true, "type": "checkin"},
+			},
+		},
+	}
+	if got := NormalizeDailyTaskPart(legacySeparate, "daily_scripture", "ignore"); got != "" {
+		t.Fatalf("legacy daily_scripture part = %q, want empty", got)
+	}
+	multiIndependent := map[string]any{
+		"task_sections": map[string]any{
+			"daily": map[string]any{
+				"checkin_mode": "separate",
+				"scripture": map[string]any{
+					"enabled": true,
+					"items": []any{
+						map[string]any{"id": "sc_1", "checkin_mode": "merged"},
+						map[string]any{"id": "sc_2", "checkin_mode": "independent"},
+					},
+				},
+			},
+		},
+	}
+	if got := NormalizeDailyTaskPart(multiIndependent, "daily_scripture", " sc_2 "); got != "sc_2" {
+		t.Fatalf("independent daily_scripture part = %q, want sc_2", got)
+	}
+	if got := NormalizeDailyTaskPart(multiIndependent, "daily_scripture", "unknown"); got != "unknown" {
+		t.Fatalf("unknown part when independent configured = %q, want unknown", got)
+	}
+	if got := NormalizeDailyTaskPart(multiIndependent, "daily_devotion", "ignore"); got != "" {
+		t.Fatalf("daily_devotion part = %q, want empty", got)
+	}
+}

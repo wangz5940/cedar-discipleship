@@ -230,6 +230,17 @@ func dailyScriptureItemTitle(baseLabel string, item map[string]any, date string)
 	return base
 }
 
+func NormalizeDailyTaskPart(settings map[string]any, taskType, part string) string {
+	if taskType != "daily_scripture" {
+		return ""
+	}
+	_, independent := dailyScriptureEnabledItems(settings)
+	if len(independent) == 0 {
+		return ""
+	}
+	return strings.TrimSpace(part)
+}
+
 func DailyTaskEnabledOnDate(settings map[string]any, taskType, part, date string) bool {
 	targetPart := strings.TrimSpace(part)
 	if taskType != "daily_scripture" {
