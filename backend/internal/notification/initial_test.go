@@ -291,15 +291,15 @@ func TestInitialSnapshot(t *testing.T) {
 		{
 			name: "daily includes existing people", kind: "daily",
 			rows: [][]driver.Value{
-				{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", ""},
-				{int64(2), int64(2), "李四", "daily_devotion", "", "", "", "", ""},
+				{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", "", ""},
+				{int64(2), int64(2), "李四", "daily_devotion", "", "", "", "", "", ""},
 			},
 			want: "每日灵修\n1 张三\n2 李四", wantVersion: "daily:2026-09-09", wantCovered: 2,
 		},
 		{
 			name: "verse configured before first verse checkin", kind: "daily",
 			settings: `{"task_sections":{"daily":{"verse":{"enabled":true,"plans":[{"date":"2026-09-09","verse_ref":"约3:16"}]}}}}`,
-			rows:     [][]driver.Value{{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", ""}},
+			rows:     [][]driver.Value{{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", "", ""}},
 			want:     "每日任务\n1 张三 灵修", wantVersion: "daily:2026-09-09", wantCovered: 1,
 		},
 		{
@@ -310,21 +310,21 @@ func TestInitialSnapshot(t *testing.T) {
 		{
 			name: "verse configured for another date", kind: "daily",
 			settings: `{"task_sections":{"daily":{"verse":{"enabled":true,"plans":[{"date":"2026-09-10","verse_ref":"约3:16"}]}}}}`,
-			rows:     [][]driver.Value{{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", ""}},
+			rows:     [][]driver.Value{{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", "", ""}},
 			want:     "每日灵修\n1 张三", wantVersion: "daily:2026-09-09", wantCovered: 1,
 		},
 		{
 			name: "separate scripture before first scripture checkin", kind: "daily",
 			settings: `{"task_sections":{"daily":{"checkin_mode":"separate"}}}`,
-			rows:     [][]driver.Value{{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", ""}},
+			rows:     [][]driver.Value{{int64(1), int64(1), "张三", "daily_devotion", "", "", "", "", "", ""}},
 			want:     "每日灵修\n1 张三 灵修", wantVersion: "daily:2026-09-09", wantCovered: 1,
 		},
 		{
 			name: "weekly groups books and video", kind: "weekly",
 			rows: [][]driver.Value{
-				{int64(1), int64(1), "张三", "weekly_book", "基督是一切", "", "", "", ""},
-				{int64(2), int64(1), "张三", "weekly_video", "", "", "", "video/mp4", "lesson.mp4"},
-				{int64(3), int64(2), "李四", "weekly_book", "史剧", "", "", "", ""},
+				{int64(1), int64(1), "张三", "weekly_book", "", "基督是一切", "", "", "", ""},
+				{int64(2), int64(1), "张三", "weekly_video", "", "", "", "", "video/mp4", "lesson.mp4"},
+				{int64(3), int64(2), "李四", "weekly_book", "", "史剧", "", "", "", ""},
 			},
 			want: "本周任务\n1 张三 基督 视频\n2 李四 史剧", wantVersion: "weekly:2026-09-13",
 			wantPeriod: "week:7", wantCovered: 3,
@@ -332,8 +332,8 @@ func TestInitialSnapshot(t *testing.T) {
 		{
 			name: "carried video and repeated completion merge", kind: "weekly",
 			rows: [][]driver.Value{
-				{int64(1), int64(1), "张三", "weekly_video", "", "", "", "video/mp4", "lesson.mp4"},
-				{int64(2), int64(1), "张三", "weekly_video", "", "", "", "video/mp4", "lesson.mp4"},
+				{int64(1), int64(1), "张三", "weekly_video", "", "", "", "", "video/mp4", "lesson.mp4"},
+				{int64(2), int64(1), "张三", "weekly_video", "", "", "", "", "video/mp4", "lesson.mp4"},
 			},
 			want: "本周任务\n1 张三 视频", wantVersion: "weekly:2026-09-13",
 			wantPeriod: "week:7", wantCovered: 2,
@@ -378,7 +378,7 @@ func TestInitialSnapshot(t *testing.T) {
 				} else {
 					fragments = append(fragments, "c.task_type IN ('daily_devotion','daily_scripture','daily_verse')")
 				}
-				step := queryStep{contains: fragments, args: args, columns: 9, rows: tt.rows}
+				step := queryStep{contains: fragments, args: args, columns: 10, rows: tt.rows}
 				if tt.dbError {
 					step.err = errors.New("database unavailable")
 				}

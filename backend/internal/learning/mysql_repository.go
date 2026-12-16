@@ -530,6 +530,9 @@ func UpsertLearningConfigTx(ctx context.Context, execer configExecer, groupID ui
 	if err := ValidateDailyVerse(settings); err != nil {
 		return err
 	}
+	if err := ValidateDailyScripture(settings); err != nil {
+		return err
+	}
 	payload, err := json.Marshal(settings)
 	if err != nil {
 		return err

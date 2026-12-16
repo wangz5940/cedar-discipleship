@@ -151,9 +151,9 @@ func TestCheckinSourceSnapshot(t *testing.T) {
 					content, mediaType, mediaName = "", "audio/mpeg", "lesson.mp3"
 				}
 				steps = append(steps, queryStep{
-					contains: append(fragments, "COALESCE(media_asset.title,'')"), args: args, columns: 9,
+					contains: append(fragments, "COALESCE(media_asset.title,'')"), args: args, columns: 10,
 					rows: [][]driver.Value{{
-						int64(42), int64(2), "张三", tt.taskType, "title", content, assetTitle, mediaType, mediaName,
+						int64(42), int64(2), "张三", tt.taskType, "", "title", content, assetTitle, mediaType, mediaName,
 					}},
 				})
 			}

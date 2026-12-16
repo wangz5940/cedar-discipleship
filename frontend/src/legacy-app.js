@@ -43,7 +43,19 @@ import {
   shouldRenderWeeklyTask,
   weeklyTitleFromContent,
 } from './runtime/content';
-import { pdfPageForDate, scriptureChaptersForDate } from './runtime/dailySchedule';
+import {
+  bibleReadingPlanId,
+  bibleReadingPlanLabel,
+  loadBibleReadingPlan,
+  preloadBibleReadingPlans,
+} from './runtime/biblePlan';
+import {
+  isDailyScriptureItemActiveOnDate,
+  normalizeDailyScriptureItems,
+  pdfPageForDate,
+  scriptureChaptersForDate,
+  scripturePlanIdsForSettings,
+} from './runtime/dailySchedule';
 import {
   authHeaders as sessionAuthHeaders,
   authSessionGeneration,
@@ -741,6 +753,8 @@ async function loadAll(options = {}) {
     state.weeks = weeks.weeks || [];
     state.resourceLibrary = library.sections || [];
     state.assets = mergeResourceAssets(assets.assets || [], state.resourceLibrary);
+    await preloadCurrentBiblePlans(state.learningConfig, selectedDate);
+    if (!isCurrent()) return;
     render();
     refreshHomeStats().catch((error) => {
       if (!isCurrent()) return;
@@ -1421,14 +1435,35 @@ export async function openContentTarget(target) {
     closeViewer();
     const requestID = viewerRequestID;
     const context = dataContextKey();
-    const plans = target.localBible.chapters || [target.localBible];
+    let plans = target.localBible.chapters || (target.localBible.bookId ? [target.localBible] : []);
+    let viewerTitle = target.title || target.label || '每日读经';
+    if (!plans.length && target.localBible.planId) {
+      const plan = await loadBibleReadingPlan(target.localBible.planId);
+      if (requestID !== viewerRequestID || context !== dataContextKey()) return;
+      const chapters = scriptureChaptersForDate(target.localBible.item || {}, target.localBible.date || state.selectedDate, plan);
+      plans = chapters.map((chapter) => ({
+        ...chapter,
+        title: `${chapter.bookName} ${numberToChinese(chapter.chapter)}章`,
+        bookId: chapter.bookId,
+        chapter: chapter.chapter,
+      }));
+      if (plans.length === 1) {
+        viewerTitle = plans[0].title;
+      } else if (plans.length > 1) {
+        const first = plans[0];
+        const last = plans[plans.length - 1];
+        viewerTitle = first.bookId !== last.bookId
+          ? `${first.bookName}${numberToChinese(first.chapter)}章 至 ${last.bookName}${numberToChinese(last.chapter)}章`
+          : `${first.bookName} ${numberToChinese(first.chapter)}至${numberToChinese(last.chapter)}章`;
+      }
+    }
     const sections = await Promise.all(plans.map(async plan => {
       const chapters = await loadBibleBook(String(plan.bookId));
       return { ...plan, verses: chapters[plan.chapter - 1] };
     }));
     if (requestID !== viewerRequestID || context !== dataContextKey()) return;
     state.viewer = {
-      type: 'markdown', title: target.title || target.label || '每日读经', scripture: true,
+      type: 'markdown', title: viewerTitle, scripture: true,
       html: sections.map(section => {
         const heading = sections.length > 1 ? `<h2>${escapeHTML(section.title)}</h2>` : '';
         return heading + section.verses.map((verse, index) => `<p class="bible-verse" id="verse-${sections.length > 1 ? `${section.bookId}-${section.chapter}-` : ''}${index + 1}"><sup class="bible-verse-number">${index + 1}</sup> ${escapeHTML(verse)}</p>`).join('');
@@ -1821,12 +1856,25 @@ export function currentTaskOptions() {
   const verseTask = serverTasks.find((task) => task.task_type === 'weekly_verse');
   const outlineTask = serverTasks.find((task) => task.task_type === 'weekly_outline');
   const devotionLink = getDailyDevotionPlan();
-  const scriptureLinks = dailyScriptureReadingLinks();
-  const dailyLinks = [devotionLink, ...scriptureLinks].filter((item) => item?.url || item?.content);
   const dailyLabel = dailyTaskLabel();
   const dailyConfig = taskSectionsConfig().daily || {};
+  const scriptureConfig = dailyConfig.scripture || {};
+  const scriptureItems = scriptureConfig.enabled !== false
+    ? normalizeDailyScriptureItems(scriptureConfig).filter((item) => isDailyScriptureItemActiveOnDate(item, state.selectedDate))
+    : [];
+  const mergedScriptureItems = scriptureItems.filter((item) => item.checkin_mode !== 'independent' || !item.id);
+  const independentScriptureItems = scriptureItems.filter((item) => item.checkin_mode === 'independent' && Boolean(item.id));
+  const mergedScriptureLinks = mergedScriptureItems.flatMap((item) => dailyScriptureReadingLinksForItem(item, state.selectedDate));
+  const dailyLinks = [devotionLink, ...mergedScriptureLinks].filter((item) => item?.url || item?.content);
   const separateDailyCheckins = dailyConfig.checkin_mode === 'separate';
   const customDevotion = dailyDevotionPlanMode(dailyDevotionConfig()) === 'custom';
+  const scriptureBaseLabel = scriptureConfig.label || '每日读经';
+  const totalScriptureTasks = (separateDailyCheckins && mergedScriptureItems.length ? 1 : 0) + independentScriptureItems.length;
+  let scriptureTaskIndex = 0;
+  const nextScriptureIcon = () => {
+    scriptureTaskIndex += 1;
+    return totalScriptureTasks > 1 ? `读${scriptureTaskIndex}` : '读经';
+  };
   const weeklyVideoEntries = buildWeeklyVideoEntries(videoTasks, configPlan);
   const tasks = [];
   if (separateDailyCheckins) {
@@ -1838,12 +1886,12 @@ export function currentTaskOptions() {
         contentLinks: devotionLink?.url || devotionLink?.content ? [devotionLink] : [],
       });
     }
-    if (dailyConfig.scripture?.enabled !== false) {
-      const title = dailyConfig.scripture?.label || '每日读经';
+    if (mergedScriptureItems.length) {
+      const title = scriptureBaseLabel;
       tasks.push({
-        type: 'daily_scripture', title, icon: '读经', part: '', detail: title,
-        summary: scriptureLinks.map((item) => item.label).join(' / '),
-        contentURL: scriptureLinks[0]?.url || '', contentLinks: scriptureLinks,
+        type: 'daily_scripture', title, icon: nextScriptureIcon(), part: '', detail: title,
+        summary: mergedScriptureLinks.map((item) => item.label).join(' / '),
+        contentURL: mergedScriptureLinks[0]?.url || '', contentLinks: mergedScriptureLinks,
       });
     }
   } else if (dailyLinks.length || (customDevotion && devotionLink)) {
@@ -1857,6 +1905,24 @@ export function currentTaskOptions() {
       summary: dailyLinks.map((item) => item.label).join(' / ') || '完成今日灵修打卡',
       contentURL: dailyLinks[0]?.url || findAssetURL('每日') || '',
       contentLinks: dailyLinks,
+    });
+  }
+  for (const item of independentScriptureItems) {
+    const itemLinks = dailyScriptureReadingLinksForItem(item, state.selectedDate);
+    const effectiveItem = resolveEffectiveSchedule(item, state.selectedDate, ['start_date']);
+    const fallbackTitle = String(effectiveItem.schedule_mode || '').trim() === 'plan'
+      ? bibleReadingPlanLabel(effectiveItem.plan_days || effectiveItem.plan_id)
+      : (String(effectiveItem.book || '').trim() || scriptureBaseLabel);
+    const title = itemLinks[0]?.title || fallbackTitle;
+    tasks.push({
+      type: 'daily_scripture',
+      title,
+      icon: nextScriptureIcon(),
+      part: item.id,
+      detail: title,
+      summary: itemLinks.map((link) => link.label).join(' / ') || title,
+      contentURL: itemLinks[0]?.url || '',
+      contentLinks: itemLinks,
     });
   }
   const configuredVerse = dailyConfig.verse?.enabled === true
@@ -2005,6 +2071,9 @@ function findTodayHubTask(task, hubTasks) {
   const title = String(task.part || task.detail || task.title || '').trim();
   return hubTasks.find((item) => {
     if (item.type !== task.type) return false;
+    if (task.type === 'daily_scripture') {
+      return String(item.part || '') === String(task.part || '');
+    }
     if (task.type === 'weekly_book') {
       return title && [item.part, item.detail, item.title].some((value) => String(value || '').trim() === title);
     }
@@ -2331,34 +2400,50 @@ export function getDailyDevotionPlan(date = state.selectedDate) {
   };
 }
 
-function getDailyScripturePlans(date = state.selectedDate) {
-  const cfg = resolveEffectiveSchedule(
-    taskSectionsConfig().daily?.scripture || {},
-    date,
-    ['start_date'],
-  );
-  if (cfg.enabled === false) return [];
-  const chapters = scriptureChaptersForDate(cfg, date);
-  return chapters.map((chapter) => ({
-    ...chapter,
-    label: `${chapter.bookName} ${numberToChinese(chapter.chapter)}章`,
-    title: `${chapter.bookName} ${numberToChinese(chapter.chapter)}章`,
-    url: `/bible/cuv/${chapter.bookId}.json`,
-    type: 'markdown',
-    taskType: 'daily_scripture',
-    localBible: { bookId: chapter.bookId, chapter: chapter.chapter },
-  }));
+async function preloadCurrentBiblePlans(settings = currentLearningSettings(), date = state.selectedDate) {
+  const ids = scripturePlanIdsForSettings(settings, date);
+  if (ids.length) {
+    await preloadBibleReadingPlans(ids);
+  }
 }
 
-function dailyScriptureReadingLinks() {
-  const plans = getDailyScripturePlans();
-  if (plans.length < 2) return plans;
-  const first = plans[0];
-  const last = plans[plans.length - 1];
-  const title = first.bookId !== last.bookId
-    ? `${first.bookName}${numberToChinese(first.chapter)}章 至 ${last.bookName}${numberToChinese(last.chapter)}章`
-    : `${first.bookName} ${numberToChinese(first.chapter)}至${numberToChinese(last.chapter)}章`;
-  return [{ ...first, title, label: title, localBible: { chapters: plans } }];
+function dailyScriptureReadingLinksForItem(item, date = state.selectedDate) {
+  if (!isDailyScriptureItemActiveOnDate(item, date)) return [];
+  const effective = resolveEffectiveSchedule(item, date, ['start_date']);
+  const chapters = scriptureChaptersForDate(item, date);
+  if (chapters.length) {
+    const plans = chapters.map((chapter) => ({
+      ...chapter,
+      label: `${chapter.bookName} ${numberToChinese(chapter.chapter)}章`,
+      title: `${chapter.bookName} ${numberToChinese(chapter.chapter)}章`,
+      url: `/bible/cuv/${chapter.bookId}.json`,
+      type: 'markdown',
+      taskType: 'daily_scripture',
+      localBible: { bookId: chapter.bookId, chapter: chapter.chapter },
+    }));
+    if (plans.length < 2) return plans;
+    const first = plans[0];
+    const last = plans[plans.length - 1];
+    const title = first.bookId !== last.bookId
+      ? `${first.bookName}${numberToChinese(first.chapter)}章 至 ${last.bookName}${numberToChinese(last.chapter)}章`
+      : `${first.bookName} ${numberToChinese(first.chapter)}至${numberToChinese(last.chapter)}章`;
+    return [{ ...first, title, label: title, localBible: { chapters: plans } }];
+  }
+  if (String(effective.schedule_mode || '').trim() === 'plan' && String(effective.type || '') !== 'checkin') {
+    const planId = bibleReadingPlanId(effective.plan_days || effective.plan_id);
+    if (planId) {
+      const planLabel = bibleReadingPlanLabel(planId);
+      return [{
+        label: planLabel,
+        title: planLabel,
+        url: `/bible/plans/${planId}.json`,
+        type: 'markdown',
+        taskType: 'daily_scripture',
+        localBible: { planId, item: effective, date },
+      }];
+    }
+  }
+  return [];
 }
 
 function checkinMatchesTask(item, task) {
@@ -2388,6 +2473,9 @@ function checkinMatchesTask(item, task) {
     return item.logical_date === state.selectedDate;
   }
   if (item.logical_date !== state.selectedDate) return false;
+  if (task.type === 'daily_scripture') {
+    return String(item.part || '') === String(task.part || '');
+  }
   if (task.part) return item.part === task.part || item.detail === task.detail;
   return !item.part || item.part === task.part;
 }
@@ -2535,7 +2623,7 @@ export async function saveLearningConfig(successMessage = '学习内容配置已
     await loadAll();
     return true;
   } catch (error) {
-    toast(error.message === 'learning_config_conflict' ? '配置已被其他管理员更新。本地编辑已保留，请重新读取最新配置后保存。' : error.message === 'invalid_daily_verse' ? '请检查背经日期、经文及原文；日期范围不能重叠。' : error.message);
+    toast(error.message === 'learning_config_conflict' ? '配置已被其他管理员更新。本地编辑已保留，请重新读取最新配置后保存。' : error.message === 'invalid_daily_verse' ? '请检查背经日期、经文及原文；日期范围不能重叠。' : error.message === 'invalid_daily_scripture' ? '请检查每日读经设置（计划天数或设置标识无效）。' : error.message);
     return false;
   }
 }
@@ -2565,7 +2653,10 @@ export async function saveLearningToggle(path, value) {
     if (state.bootstrap) state.bootstrap.learning_config = saved.settings;
     toast('设置已生效');
     try {
-      const hub = await api(`/today?date=${state.selectedDate}`);
+      const [hub] = await Promise.all([
+        api(`/today?date=${state.selectedDate}`),
+        preloadCurrentBiblePlans(saved.settings, state.selectedDate),
+      ]);
       if (groupID === state.user?.current_group_id) { state.todayHub = hub; render(); }
     } catch { /* The saved setting remains valid if the view refresh fails. */ }
     return true;
@@ -2583,6 +2674,8 @@ export async function refreshTaskVisibility() {
   state.bootstrap = bootstrap;
   state.weeks = weeks.weeks || [];
   state.todayHub = hub;
+  await preloadCurrentBiblePlans(bootstrap.learning_config, state.selectedDate);
+  if (groupID !== state.user?.current_group_id) return;
   render();
 }
 

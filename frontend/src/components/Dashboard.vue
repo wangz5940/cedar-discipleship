@@ -286,7 +286,7 @@ async function exportRankingChart() {
             <thead>
               <tr>
                 <th>成员</th>
-                <th v-for="card in progressCards" :key="card.title" :title="card.title">{{ card.shortLabel }}</th>
+                <th v-for="(card, cardIndex) in progressCards" :key="`${card.task?.type || ''}:${card.task?.taskID || 0}:${card.task?.part || ''}:${card.title}:${cardIndex}`" :title="card.title">{{ card.shortLabel }}</th>
                 <th>今日完成</th>
               </tr>
             </thead>
@@ -306,7 +306,7 @@ async function exportRankingChart() {
                     <MemberReminderControl :member="member" :is-today="isToday" />
                   </div>
                 </td>
-                <td v-for="item in member.taskStates" :key="item.title">
+                <td v-for="(item, itemIndex) in member.taskStates" :key="`${item.task?.type || ''}:${item.task?.taskID || 0}:${item.task?.part || ''}:${item.title}:${itemIndex}`">
                   <span v-if="item.done" class="check status-done">✓ 已打卡</span>
                   <span v-else class="status-pending">未打卡</span>
                 </td>
@@ -337,7 +337,7 @@ async function exportRankingChart() {
                 <MemberReminderControl :member="member" :is-today="isToday" />
               </header>
               <div class="member-stack-tasks">
-                <div v-for="state in member.taskStates" :key="state.title">
+                <div v-for="(state, stateIndex) in member.taskStates" :key="`${state.task?.type || ''}:${state.task?.taskID || 0}:${state.task?.part || ''}:${state.title}:${stateIndex}`">
                   <span :title="state.title">{{ state.shortLabel }}</span>
                   <strong :class="state.done ? 'check status-done' : 'status-pending'">{{ state.done ? '✓ 已打卡' : '未打卡' }}</strong>
                 </div>
@@ -357,8 +357,8 @@ async function exportRankingChart() {
         </div>
         <div class="chart">
           <div
-            v-for="card in progressCards"
-            :key="`${card.task.type}:${card.task.part || ''}:${card.title}`"
+            v-for="(card, cardIndex) in progressCards"
+            :key="`${card.task?.type || ''}:${card.task?.taskID || 0}:${card.task?.part || ''}:${card.title}:${cardIndex}`"
             class="barrow"
           >
             <span class="progress-label" :title="card.title">{{ card.shortLabel }}</span>

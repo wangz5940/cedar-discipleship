@@ -13,10 +13,16 @@ import { dailyVerseTitle } from '../runtime/dailyVerseTitle';
 import { upsertWeekVersePlan, verseSourceRows, fixedWeekVersePlan } from '../runtime/weekVerse';
 import { canManageStudyGroup, studyRoleLabel as roleLabel } from '../runtime/studyPermissions';
 import {
+  BIBLE_READING_PLAN_OPTIONS,
+  bibleReadingPlanDays,
+  bibleReadingPlanId,
+} from '../runtime/biblePlan';
+import {
   dailyDevotionPlanForDate,
   dailyDevotionPlanMode,
   dailyDevotionPlans,
   nextDailyDevotionPlan,
+  normalizeDailyScriptureItems,
   resolveEffectiveSchedule,
   removeDailyDevotionPlan,
   upsertDailyDevotionPlan,
@@ -694,17 +700,148 @@ async function setWeekToggle(key, value) {
   } finally { notificationSaving.value = false; }
 }
 
-function updateScriptureBook(bookID) {
+let scriptureItemSeq = 0;
+
+function createScriptureItemID(existing = []) {
+  const used = new Set(existing.map((item) => String(item?.id || '').trim()).filter(Boolean));
+  let candidate = '';
+  do {
+    scriptureItemSeq += 1;
+    candidate = `sc_${Date.now().toString(36)}_${scriptureItemSeq}`;
+  } while (used.has(candidate));
+  return candidate;
+}
+
+const scriptureItems = computed(() => normalizeDailyScriptureItems(scripture.value));
+const separateDailyCheckins = computed(() => daily.value.checkin_mode === 'separate');
+
+function scriptureCheckinModeHint(mode) {
+  if (mode === 'independent') {
+    return '独立生成一条「每日读经」任务单独打卡';
+  }
+  return separateDailyCheckins.value
+    ? '合并到统一的「每日读经」任务中一起打卡'
+    : '合并到「每日灵修」任务中与灵修一起打卡';
+}
+
+function defaultScriptureChaptersFields(base = {}) {
+  const matched = scriptureBookOptions.value.find((book) => String(book.book_id) === String(base.book_id || ''))
+    || bibleBooks[0];
+  const startIndex = Math.max(0, bibleBooks.findIndex((book) => book.book_id === matched.book_id));
+  return {
+    book: matched.book,
+    book_id: matched.book_id,
+    max_chapters: Number(matched.chapters || 1),
+    sequence: bibleBooks.slice(startIndex),
+    start_chapter: Math.max(1, Number(base.start_chapter || 1)),
+    chapters_per_day: Math.max(1, Number(base.chapters_per_day || 1)),
+  };
+}
+
+function cleanEditableScriptureItem(item, existing) {
+  const next = { ...item };
+  delete next.items;
+  next.id = String(next.id || '').trim() || createScriptureItemID(existing);
+  next.enabled = true;
+  next.checkin_mode = next.checkin_mode === 'independent' ? 'independent' : 'merged';
+  next.schedule_mode = next.schedule_mode === 'plan' ? 'plan' : 'chapters';
+  if (next.schedule_mode === 'plan') {
+    const days = bibleReadingPlanDays(next.plan_days || next.plan_id) || 365;
+    next.plan_days = days;
+    next.plan_id = bibleReadingPlanId(days);
+  }
+  return next;
+}
+
+function commitScriptureItems(transform) {
+  const current = scriptureItems.value;
+  const normalized = [];
+  for (const item of current) {
+    normalized.push(cleanEditableScriptureItem(item, normalized));
+  }
+  const nextItems = transform(normalized);
+  const nextScripture = {
+    enabled: scripture.value.enabled !== false,
+    ...(scripture.value.label ? { label: scripture.value.label } : {}),
+    items: nextItems,
+  };
+  updateLearning(['task_sections', 'daily', 'scripture'], nextScripture);
+}
+
+function updateScriptureItem(index, patch) {
+  commitScriptureItems((items) => items.map((item, idx) => (
+    idx === index ? cleanEditableScriptureItem({ ...item, ...patch }, items) : item
+  )));
+}
+
+function updateScriptureItemBook(index, bookID) {
   const selected = scriptureBookOptions.value.find((item) => String(item.book_id) === String(bookID));
   if (!selected) return;
-  const startIndex = bibleBooks.findIndex((item) => item.book_id === selected.book_id);
-  updateLearning(['task_sections', 'daily', 'scripture'], {
-    ...scripture.value,
-    book: selected.book || scripture.value.book || '',
-    book_id: selected.book_id || scripture.value.book_id || '',
-    max_chapters: Number(selected.chapters || scripture.value.max_chapters || 1),
+  const startIndex = Math.max(0, bibleBooks.findIndex((item) => item.book_id === selected.book_id));
+  updateScriptureItem(index, {
+    schedule_mode: 'chapters',
+    book: selected.book,
+    book_id: selected.book_id,
+    max_chapters: Number(selected.chapters || 1),
     sequence: bibleBooks.slice(startIndex),
   });
+}
+
+function setScriptureItemScheduleMode(index, mode) {
+  commitScriptureItems((items) => items.map((item, idx) => {
+    if (idx !== index) return item;
+    const startDate = item.start_date || todayString();
+    if (mode === 'plan') {
+      const days = bibleReadingPlanDays(item.plan_days || item.plan_id) || 365;
+      return cleanEditableScriptureItem({
+        ...item,
+        schedule_mode: 'plan',
+        plan_days: days,
+        plan_id: bibleReadingPlanId(days),
+        start_date: startDate,
+      }, items);
+    }
+    return cleanEditableScriptureItem({
+      ...item,
+      ...defaultScriptureChaptersFields(item),
+      schedule_mode: 'chapters',
+      start_date: startDate,
+    }, items);
+  }));
+}
+
+function updateScriptureItemPlanDays(index, daysValue) {
+  const days = bibleReadingPlanDays(daysValue) || 365;
+  updateScriptureItem(index, {
+    schedule_mode: 'plan',
+    plan_days: days,
+    plan_id: bibleReadingPlanId(days),
+  });
+}
+
+function addScriptureItem() {
+  if (!canEditLearning.value) return;
+  commitScriptureItems((items) => {
+    const id = createScriptureItemID(items);
+    return [
+      ...items,
+      {
+        id,
+        enabled: true,
+        checkin_mode: 'independent',
+        schedule_mode: 'plan',
+        plan_days: 365,
+        plan_id: bibleReadingPlanId(365),
+        start_date: todayString(),
+        ...defaultScriptureChaptersFields(),
+      },
+    ];
+  });
+}
+
+function removeScriptureItem(index) {
+  if (!canEditLearning.value || scriptureItems.value.length <= 1) return;
+  commitScriptureItems((items) => items.filter((_, idx) => idx !== index));
 }
 
 function optionText(item) {
@@ -1166,20 +1303,139 @@ async function runLocalBackupImport() {
                     </div>
                   </LearningConfigSection>
                   <LearningConfigSection title="每日读经配置" :storage-key="learningSectionKey('scripture')">
-                    <div class="form-stack admin-form-grid scripture-paired-grid">
+                    <div class="form-stack admin-form-grid scripture-config-stack">
                       <label class="admin-toggle learning-toggle-card"><input type="checkbox" :disabled="!canEditLearning || notificationSaving" :checked="scripture.enabled !== false" @change="setLearningToggle(['task_sections','daily','scripture','enabled'], $event.target.checked)" /><span>显示每日读经</span></label>
-                      <label class="admin-field">
-                        <span class="admin-field-label">起始书卷</span>
-                        <select :value="scripture.book_id || ''" @change="updateScriptureBook($event.target.value)">
-                          <option v-for="book in scriptureBookOptions" :key="book.book_id || book.book" :value="book.book_id">{{ book.book }}（共 {{ book.chapters }} 章）</option>
-                        </select>
-                      </label>
-                      <div class="admin-field"><span class="admin-field-label">读经起始日期</span><DateField :model-value="scripture.start_date || ''" label="读经起始日期" @update:model-value="updateLearning(['task_sections','daily','scripture','start_date'], $event)" /></div>
-                      <div class="admin-paired-fields">
-                        <label class="admin-field"><span class="admin-field-label">起始章</span><input type="number" min="1" :value="scripture.start_chapter || 1" @change="updateLearning(['task_sections','daily','scripture','start_chapter'], Number($event.target.value || 1))" /></label>
-                        <label class="admin-field"><span class="admin-field-label">每日章数</span><input type="number" min="1" :value="scripture.chapters_per_day || 1" @change="updateLearning(['task_sections','daily','scripture','chapters_per_day'], Number($event.target.value || 1))" /></label>
+                      <div
+                        v-for="(item, index) in scriptureItems"
+                        :key="item.id || `legacy-${index}`"
+                        class="verse-source-card scripture-item-card"
+                      >
+                        <div class="verse-source-heading scripture-item-heading">
+                          <strong>读经设置 {{ index + 1 }}</strong>
+                          <button
+                            v-if="scriptureItems.length > 1"
+                            class="secondary"
+                            type="button"
+                            :disabled="!canEditLearning"
+                            :aria-label="`删除读经设置 ${index + 1}`"
+                            @click="removeScriptureItem(index)"
+                          >
+                            <Trash2 :size="18" />
+                          </button>
+                        </div>
+                        <div class="scripture-mode-block">
+                          <span class="admin-field-label">打卡方式</span>
+                          <div class="verse-config-switch scripture-mode-switch" role="group" :aria-label="`读经设置 ${index + 1} 打卡方式`">
+                            <button
+                              :class="item.checkin_mode !== 'independent' ? 'primary' : 'secondary'"
+                              :aria-pressed="item.checkin_mode !== 'independent'"
+                              :disabled="!canEditLearning"
+                              type="button"
+                              @click="updateScriptureItem(index, { checkin_mode: 'merged' })"
+                            >合并</button>
+                            <button
+                              :class="item.checkin_mode === 'independent' ? 'primary' : 'secondary'"
+                              :aria-pressed="item.checkin_mode === 'independent'"
+                              :disabled="!canEditLearning"
+                              type="button"
+                              @click="updateScriptureItem(index, { checkin_mode: 'independent' })"
+                            >独立</button>
+                          </div>
+                          <p class="muted scripture-mode-hint">{{ scriptureCheckinModeHint(item.checkin_mode) }}</p>
+                        </div>
+                        <div class="scripture-mode-block">
+                          <span class="admin-field-label">读经方式</span>
+                          <div class="verse-config-switch scripture-mode-switch" role="group" :aria-label="`读经设置 ${index + 1} 读经方式`">
+                            <button
+                              :class="item.schedule_mode === 'plan' ? 'primary' : 'secondary'"
+                              :aria-pressed="item.schedule_mode === 'plan'"
+                              :disabled="!canEditLearning"
+                              type="button"
+                              @click="setScriptureItemScheduleMode(index, 'plan')"
+                            >读经计划</button>
+                            <button
+                              :class="item.schedule_mode !== 'plan' ? 'primary' : 'secondary'"
+                              :aria-pressed="item.schedule_mode !== 'plan'"
+                              :disabled="!canEditLearning"
+                              type="button"
+                              @click="setScriptureItemScheduleMode(index, 'chapters')"
+                            >固定按章</button>
+                          </div>
+                        </div>
+                        <div v-if="item.schedule_mode === 'plan'" class="scripture-paired-grid">
+                          <label class="admin-field">
+                            <span class="admin-field-label">读经计划</span>
+                            <select
+                              :aria-label="`读经设置 ${index + 1} 读经计划`"
+                              :disabled="!canEditLearning"
+                              :value="item.plan_days || 365"
+                              @change="updateScriptureItemPlanDays(index, Number($event.target.value || 365))"
+                            >
+                              <option v-for="option in BIBLE_READING_PLAN_OPTIONS" :key="option.id" :value="option.days">{{ option.label }}</option>
+                            </select>
+                          </label>
+                          <div class="admin-field">
+                            <span class="admin-field-label">读经起始日期</span>
+                            <DateField
+                              :model-value="item.start_date || ''"
+                              :label="`读经设置 ${index + 1} 起始日期`"
+                              :disabled="!canEditLearning"
+                              @update:model-value="updateScriptureItem(index, { start_date: $event })"
+                            />
+                          </div>
+                        </div>
+                        <div v-else class="scripture-paired-grid">
+                          <label class="admin-field">
+                            <span class="admin-field-label">起始书卷</span>
+                            <select
+                              :aria-label="`读经设置 ${index + 1} 起始书卷`"
+                              :disabled="!canEditLearning"
+                              :value="item.book_id || ''"
+                              @change="updateScriptureItemBook(index, $event.target.value)"
+                            >
+                              <option v-for="book in scriptureBookOptions" :key="book.book_id || book.book" :value="book.book_id">{{ book.book }}（共 {{ book.chapters }} 章）</option>
+                            </select>
+                          </label>
+                          <div class="admin-field">
+                            <span class="admin-field-label">读经起始日期</span>
+                            <DateField
+                              :model-value="item.start_date || ''"
+                              :label="`读经设置 ${index + 1} 起始日期`"
+                              :disabled="!canEditLearning"
+                              @update:model-value="updateScriptureItem(index, { start_date: $event })"
+                            />
+                          </div>
+                          <div class="admin-paired-fields">
+                            <label class="admin-field">
+                              <span class="admin-field-label">起始章</span>
+                              <input
+                                type="number"
+                                min="1"
+                                :disabled="!canEditLearning"
+                                :value="item.start_chapter || 1"
+                                @change="updateScriptureItem(index, { start_chapter: Math.max(1, Number($event.target.value || 1)) })"
+                              />
+                            </label>
+                            <label class="admin-field">
+                              <span class="admin-field-label">每日章数</span>
+                              <input
+                                type="number"
+                                min="1"
+                                :disabled="!canEditLearning"
+                                :value="item.chapters_per_day || 1"
+                                @change="updateScriptureItem(index, { chapters_per_day: Math.max(1, Number($event.target.value || 1)) })"
+                              />
+                            </label>
+                          </div>
+                        </div>
                       </div>
-                      <div class="form-actions"><button :class="canEditLearning ? '' : 'secondary'" :disabled="!canEditLearning" type="button" @click="saveLearningConfig">保存学习配置</button></div>
+                      <div class="form-actions">
+                        <button class="secondary icon-text-button" :disabled="!canEditLearning" type="button" @click="addScriptureItem">
+                          <Plus :size="17" />
+                          新增读经设置
+                        </button>
+                        <button :class="canEditLearning ? 'primary' : 'secondary'" :disabled="!canEditLearning" type="button" @click="saveLearningConfig">保存学习配置</button>
+                      </div>
                     </div>
                   </LearningConfigSection>
                 </div>
@@ -1466,6 +1722,12 @@ async function runLocalBackupImport() {
 .scripture-paired-grid > .learning-toggle-card, .scripture-paired-grid > .admin-paired-fields, .scripture-paired-grid > .form-actions { grid-column: 1 / -1; }
 .admin-wrapper .learning-toggle-card, .admin-wrapper .daily-config-toggle-row .admin-toggle { min-height: 44px; padding: 10px 12px; border: 1px solid var(--cd-border); border-radius: var(--cd-radius-base); background: var(--cd-primary-soft); }
 .verse-source-card { padding: 14px; border: 1px solid var(--cd-border); border-radius: 12px; background: white; }
+.scripture-config-stack { display: flex; flex-direction: column; gap: 14px; }
+.scripture-item-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.scripture-item-heading strong { font-size: 16px; }
+.scripture-mode-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.verse-config-switch.scripture-mode-switch { margin-bottom: 0; }
+.scripture-mode-hint { margin: 0; font-size: 13px; line-height: 1.45; }
 .verse-config-switch { display: flex; gap: 8px; margin-bottom: 16px; }
 .verse-config-switch > button { flex: 1; }
 .verse-config-defaults { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--cd-border); }

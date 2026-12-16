@@ -2,7 +2,6 @@ package learning
 
 import (
 	"encoding/json"
-	"maps"
 	"sort"
 	"strings"
 	"time"
@@ -19,42 +18,7 @@ func effectiveDailyComponent(settings map[string]any, component, date string) (m
 	if component == "devotion" {
 		keys = []string{"numbered_start_date", "start_date"}
 	}
-	var selected, earliest map[string]any
-	var selectedStart, earliestStart string
-	consider := func(version map[string]any) {
-		start := scheduleStartDate(version, keys)
-		if start == "" {
-			return
-		}
-		if earliest == nil || start < earliestStart {
-			earliest, earliestStart = version, start
-		}
-		if start <= date && (selected == nil || start >= selectedStart) {
-			selected, selectedStart = version, start
-		}
-	}
-	switch history := config[scheduleHistoryKey].(type) {
-	case []any:
-		for _, value := range history {
-			if version, ok := value.(map[string]any); ok {
-				consider(version)
-			}
-		}
-	case []map[string]any:
-		for _, version := range history {
-			consider(version)
-		}
-	}
-	consider(config)
-	if selected == nil {
-		selected = earliest
-	}
-	if selected == nil {
-		return config, true
-	}
-	effective := maps.Clone(config)
-	maps.Copy(effective, selected)
-	return effective, true
+	return effectiveScheduleMap(config, date, keys), true
 }
 
 func preserveDailyScheduleHistory(existing, next map[string]any) error {
@@ -63,45 +27,72 @@ func preserveDailyScheduleHistory(existing, next map[string]any) error {
 	if !existingOK || !nextOK {
 		return nil
 	}
-	configs := []struct {
-		name     string
-		dateKeys []string
-	}{
-		{name: "devotion", dateKeys: []string{"numbered_start_date", "start_date"}},
-		{name: "scripture", dateKeys: []string{"start_date"}},
+	if existingDevotion, ok := nestedMap(existingDaily, "devotion"); ok {
+		if nextDevotion, ok := nestedMap(nextDaily, "devotion"); ok {
+			if err := preserveSingleScheduleHistory(existingDevotion, nextDevotion, []string{"numbered_start_date", "start_date"}); err != nil {
+				return err
+			}
+		}
 	}
-	for _, item := range configs {
-		existingConfig, existingOK := nestedMap(existingDaily, item.name)
-		nextConfig, nextOK := nestedMap(nextDaily, item.name)
-		if !existingOK || !nextOK {
+	existingScripture, existingScriptureOK := nestedMap(existingDaily, "scripture")
+	nextScripture, nextScriptureOK := nestedMap(nextDaily, "scripture")
+	if !existingScriptureOK || !nextScriptureOK {
+		return nil
+	}
+	nextItems, hasNextItems := scriptureRawItems(nextScripture)
+	if !hasNextItems {
+		return preserveSingleScheduleHistory(existingScripture, nextScripture, []string{"start_date"})
+	}
+	existingItems, hasExistingItems := scriptureRawItems(existingScripture)
+	existingByID := make(map[string]map[string]any, len(existingItems))
+	for _, item := range existingItems {
+		if id := scriptureItemID(item); id != "" {
+			existingByID[id] = item
+		}
+	}
+	for index, nextItem := range nextItems {
+		var prevItem map[string]any
+		if hasExistingItems {
+			prevItem = existingByID[scriptureItemID(nextItem)]
+		} else if index == 0 {
+			prevItem = existingScripture
+		}
+		if prevItem == nil {
 			continue
 		}
-		history, err := clonedScheduleHistory(existingConfig)
+		if err := preserveSingleScheduleHistory(prevItem, nextItem, []string{"start_date"}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func preserveSingleScheduleHistory(existingConfig, nextConfig map[string]any, dateKeys []string) error {
+	history, err := clonedScheduleHistory(existingConfig)
+	if err != nil {
+		return err
+	}
+	existingStart := scheduleStartDate(existingConfig, dateKeys)
+	nextStart := scheduleStartDate(nextConfig, dateKeys)
+	if scheduleMovedForward(existingStart, nextStart) {
+		previous, err := cloneScheduleConfig(existingConfig)
 		if err != nil {
 			return err
 		}
-		existingStart := scheduleStartDate(existingConfig, item.dateKeys)
-		nextStart := scheduleStartDate(nextConfig, item.dateKeys)
-		if scheduleMovedForward(existingStart, nextStart) {
-			previous, err := cloneScheduleConfig(existingConfig)
-			if err != nil {
-				return err
-			}
-			history = upsertScheduleVersion(history, previous, item.dateKeys)
-		}
-		if len(history) == 0 {
-			delete(nextConfig, scheduleHistoryKey)
-			continue
-		}
-		sort.SliceStable(history, func(i, j int) bool {
-			return scheduleStartDate(history[i], item.dateKeys) < scheduleStartDate(history[j], item.dateKeys)
-		})
-		items := make([]any, 0, len(history))
-		for _, version := range history {
-			items = append(items, version)
-		}
-		nextConfig[scheduleHistoryKey] = items
+		history = upsertScheduleVersion(history, previous, dateKeys)
 	}
+	if len(history) == 0 {
+		delete(nextConfig, scheduleHistoryKey)
+		return nil
+	}
+	sort.SliceStable(history, func(i, j int) bool {
+		return scheduleStartDate(history[i], dateKeys) < scheduleStartDate(history[j], dateKeys)
+	})
+	items := make([]any, 0, len(history))
+	for _, version := range history {
+		items = append(items, version)
+	}
+	nextConfig[scheduleHistoryKey] = items
 	return nil
 }
 
@@ -147,6 +138,7 @@ func cloneScheduleConfig(config map[string]any) (map[string]any, error) {
 		return nil, err
 	}
 	delete(cloned, scheduleHistoryKey)
+	delete(cloned, "items")
 	return cloned, nil
 }
 

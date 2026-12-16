@@ -1,0 +1,6857 @@
+{
+  "id": "cuv-30-balanced",
+  "name": "30天全本圣经字数均衡读经计划（和合本简体）",
+  "version": "1.0",
+  "translation": "cuv",
+  "order": "canonical",
+  "whole_chapters_only": true,
+  "days_count": 30,
+  "total_books": 66,
+  "total_chapters": 1189,
+  "total_verses": 31103,
+  "total_chars": 927616,
+  "char_count_rule": "移除含“原文”的小括号注释后，统计每章简体汉字及字母数字字符数",
+  "stats": {
+    "mean_chars_per_day": 30920.5,
+    "std_chars_per_day": 237.9,
+    "min_chars_per_day": 30262,
+    "p5_chars_per_day": 30457,
+    "median_chars_per_day": 30953,
+    "p95_chars_per_day": 31229,
+    "max_chars_per_day": 31288,
+    "min_chapters_per_day": 25,
+    "max_chapters_per_day": 81,
+    "days_within_10pct": 30,
+    "days_within_20pct": 30,
+    "days_within_30pct": 30
+  },
+  "days": [
+    {
+      "day": 1,
+      "title": "创世记 1-36章",
+      "chapter_count": 36,
+      "verse_count": 1084,
+      "char_count": 30837,
+      "ranges": [
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "start_chapter": 1,
+          "end_chapter": 36
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 1
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 2
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 3
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 4
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 5
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 6
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 7
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 8
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 9
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 10
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 11
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 12
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 13
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 14
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 15
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 16
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 17
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 18
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 19
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 20
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 21
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 22
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 23
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 24
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 25
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 26
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 27
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 28
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 29
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 30
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 31
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 32
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 33
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 34
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 35
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 36
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "title": "创世记 37章 至 出埃及记 20章",
+      "chapter_count": 34,
+      "verse_count": 994,
+      "char_count": 31134,
+      "ranges": [
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "start_chapter": 37,
+          "end_chapter": 50
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "start_chapter": 1,
+          "end_chapter": 20
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 37
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 38
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 39
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 40
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 41
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 42
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 43
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 44
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 45
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 46
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 47
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 48
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 49
+        },
+        {
+          "book_id": "1",
+          "book": "创世记",
+          "chapter": 50
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 1
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 2
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 3
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 4
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 5
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 6
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 7
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 8
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 9
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 10
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 11
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 12
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 13
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 14
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 15
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 16
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 17
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 18
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 19
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 20
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "出埃及记 21章 至 利未记 14章",
+      "chapter_count": 34,
+      "verse_count": 1091,
+      "char_count": 30940,
+      "ranges": [
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "start_chapter": 21,
+          "end_chapter": 40
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "start_chapter": 1,
+          "end_chapter": 14
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 21
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 22
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 23
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 24
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 25
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 26
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 27
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 28
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 29
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 30
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 31
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 32
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 33
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 34
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 35
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 36
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 37
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 38
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 39
+        },
+        {
+          "book_id": "2",
+          "book": "出埃及记",
+          "chapter": 40
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 1
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 2
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 3
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 4
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 5
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 6
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 7
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 8
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 9
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 10
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 11
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 12
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 13
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 14
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "利未记 15章 至 民数记 16章",
+      "chapter_count": 29,
+      "verse_count": 1076,
+      "char_count": 31008,
+      "ranges": [
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "start_chapter": 15,
+          "end_chapter": 27
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "start_chapter": 1,
+          "end_chapter": 16
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 15
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 16
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 17
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 18
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 19
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 20
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 21
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 22
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 23
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 24
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 25
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 26
+        },
+        {
+          "book_id": "3",
+          "book": "利未记",
+          "chapter": 27
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 1
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 2
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 3
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 4
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 5
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 6
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 7
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 8
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 9
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 10
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 11
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 12
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 13
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 14
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 15
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 16
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "民数记 17章 至 申命记 11章",
+      "chapter_count": 31,
+      "verse_count": 996,
+      "char_count": 30457,
+      "ranges": [
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "start_chapter": 17,
+          "end_chapter": 36
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "start_chapter": 1,
+          "end_chapter": 11
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 17
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 18
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 19
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 20
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 21
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 22
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 23
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 24
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 25
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 26
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 27
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 28
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 29
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 30
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 31
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 32
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 33
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 34
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 35
+        },
+        {
+          "book_id": "4",
+          "book": "民数记",
+          "chapter": 36
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 1
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 2
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 3
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 4
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 5
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 6
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 7
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 8
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 9
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 10
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 11
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "申命记 12章 至 约书亚记 12章",
+      "chapter_count": 35,
+      "verse_count": 914,
+      "char_count": 31081,
+      "ranges": [
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "start_chapter": 12,
+          "end_chapter": 34
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "start_chapter": 1,
+          "end_chapter": 12
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 12
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 13
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 14
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 15
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 16
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 17
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 18
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 19
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 20
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 21
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 22
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 23
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 24
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 25
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 26
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 27
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 28
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 29
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 30
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 31
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 32
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 33
+        },
+        {
+          "book_id": "5",
+          "book": "申命记",
+          "chapter": 34
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 1
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 2
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 3
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 4
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 5
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 6
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 7
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 8
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 9
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 10
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 11
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 12
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "约书亚记 13章 至 士师记 19章",
+      "chapter_count": 31,
+      "verse_count": 900,
+      "char_count": 30701,
+      "ranges": [
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "start_chapter": 13,
+          "end_chapter": 24
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "start_chapter": 1,
+          "end_chapter": 19
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 13
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 14
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 15
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 16
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 17
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 18
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 19
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 20
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 21
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 22
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 23
+        },
+        {
+          "book_id": "6",
+          "book": "约书亚记",
+          "chapter": 24
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 1
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 2
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 3
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 4
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 5
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 6
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 7
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 8
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 9
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 10
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 11
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 12
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 13
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 14
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 15
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 16
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 17
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 18
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 19
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "title": "士师记 20章 至 撒母耳记上 27章",
+      "chapter_count": 33,
+      "verse_count": 888,
+      "char_count": 31079,
+      "ranges": [
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "start_chapter": 20,
+          "end_chapter": 21
+        },
+        {
+          "book_id": "8",
+          "book": "路得记",
+          "start_chapter": 1,
+          "end_chapter": 4
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "start_chapter": 1,
+          "end_chapter": 27
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 20
+        },
+        {
+          "book_id": "7",
+          "book": "士师记",
+          "chapter": 21
+        },
+        {
+          "book_id": "8",
+          "book": "路得记",
+          "chapter": 1
+        },
+        {
+          "book_id": "8",
+          "book": "路得记",
+          "chapter": 2
+        },
+        {
+          "book_id": "8",
+          "book": "路得记",
+          "chapter": 3
+        },
+        {
+          "book_id": "8",
+          "book": "路得记",
+          "chapter": 4
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 1
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 2
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 3
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 4
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 5
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 6
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 7
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 8
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 9
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 10
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 11
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 12
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 13
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 14
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 15
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 16
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 17
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 18
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 19
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 20
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 21
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 22
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 23
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 24
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 25
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 26
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 27
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "title": "撒母耳记上 28章 至 列王纪上 3章",
+      "chapter_count": 31,
+      "verse_count": 902,
+      "char_count": 30712,
+      "ranges": [
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "start_chapter": 28,
+          "end_chapter": 31
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "start_chapter": 1,
+          "end_chapter": 24
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "start_chapter": 1,
+          "end_chapter": 3
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 28
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 29
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 30
+        },
+        {
+          "book_id": "9",
+          "book": "撒母耳记上",
+          "chapter": 31
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 1
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 2
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 3
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 4
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 5
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 6
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 7
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 8
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 9
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 10
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 11
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 12
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 13
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 14
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 15
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 16
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 17
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 18
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 19
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 20
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 21
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 22
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 23
+        },
+        {
+          "book_id": "10",
+          "book": "撒母耳记下",
+          "chapter": 24
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 1
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 2
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 3
+        }
+      ]
+    },
+    {
+      "day": 10,
+      "title": "列王纪上 4章 至 列王纪下 8章",
+      "chapter_count": 27,
+      "verse_count": 912,
+      "char_count": 30879,
+      "ranges": [
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "start_chapter": 4,
+          "end_chapter": 22
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "start_chapter": 1,
+          "end_chapter": 8
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 4
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 5
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 6
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 7
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 8
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 9
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 10
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 11
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 12
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 13
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 14
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 15
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 16
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 17
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 18
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 19
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 20
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 21
+        },
+        {
+          "book_id": "11",
+          "book": "列王纪上",
+          "chapter": 22
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 1
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 2
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 3
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 4
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 5
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 6
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 7
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 8
+        }
+      ]
+    },
+    {
+      "day": 11,
+      "title": "列王纪下 9章 至 历代志上 12章",
+      "chapter_count": 29,
+      "verse_count": 1004,
+      "char_count": 30953,
+      "ranges": [
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "start_chapter": 9,
+          "end_chapter": 25
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "start_chapter": 1,
+          "end_chapter": 12
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 9
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 10
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 11
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 12
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 13
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 14
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 15
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 16
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 17
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 18
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 19
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 20
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 21
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 22
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 23
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 24
+        },
+        {
+          "book_id": "12",
+          "book": "列王纪下",
+          "chapter": 25
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 1
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 2
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 3
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 4
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 5
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 6
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 7
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 8
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 9
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 10
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 11
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 12
+        }
+      ]
+    },
+    {
+      "day": 12,
+      "title": "历代志上 13章 至 历代志下 24章",
+      "chapter_count": 41,
+      "verse_count": 944,
+      "char_count": 31164,
+      "ranges": [
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "start_chapter": 13,
+          "end_chapter": 29
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "start_chapter": 1,
+          "end_chapter": 24
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 13
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 14
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 15
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 16
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 17
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 18
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 19
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 20
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 21
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 22
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 23
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 24
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 25
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 26
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 27
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 28
+        },
+        {
+          "book_id": "13",
+          "book": "历代志上",
+          "chapter": 29
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 1
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 2
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 3
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 4
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 5
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 6
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 7
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 8
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 9
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 10
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 11
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 12
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 13
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 14
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 15
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 16
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 17
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 18
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 19
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 20
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 21
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 22
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 23
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 24
+        }
+      ]
+    },
+    {
+      "day": 13,
+      "title": "历代志下 25章 至 尼希米记 11章",
+      "chapter_count": 33,
+      "verse_count": 920,
+      "char_count": 30759,
+      "ranges": [
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "start_chapter": 25,
+          "end_chapter": 36
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "start_chapter": 1,
+          "end_chapter": 10
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "start_chapter": 1,
+          "end_chapter": 11
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 25
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 26
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 27
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 28
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 29
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 30
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 31
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 32
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 33
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 34
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 35
+        },
+        {
+          "book_id": "14",
+          "book": "历代志下",
+          "chapter": 36
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 1
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 2
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 3
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 4
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 5
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 6
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 7
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 8
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 9
+        },
+        {
+          "book_id": "15",
+          "book": "以斯拉记",
+          "chapter": 10
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 1
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 2
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 3
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 4
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 5
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 6
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 7
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 8
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 9
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 10
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 11
+        }
+      ]
+    },
+    {
+      "day": 14,
+      "title": "尼希米记 12章 至 诗篇 7章",
+      "chapter_count": 61,
+      "verse_count": 1388,
+      "char_count": 31173,
+      "ranges": [
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "start_chapter": 12,
+          "end_chapter": 13
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "start_chapter": 1,
+          "end_chapter": 10
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "start_chapter": 1,
+          "end_chapter": 42
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "start_chapter": 1,
+          "end_chapter": 7
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 12
+        },
+        {
+          "book_id": "16",
+          "book": "尼希米记",
+          "chapter": 13
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 1
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 2
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 3
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 4
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 5
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 6
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 7
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 8
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 9
+        },
+        {
+          "book_id": "17",
+          "book": "以斯帖记",
+          "chapter": 10
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 1
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 2
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 3
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 4
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 5
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 6
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 7
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 8
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 9
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 10
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 11
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 12
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 13
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 14
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 15
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 16
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 17
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 18
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 19
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 20
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 21
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 22
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 23
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 24
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 25
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 26
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 27
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 28
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 29
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 30
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 31
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 32
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 33
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 34
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 35
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 36
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 37
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 38
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 39
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 40
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 41
+        },
+        {
+          "book_id": "18",
+          "book": "约伯记",
+          "chapter": 42
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 1
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 2
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 3
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 4
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 5
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 6
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 7
+        }
+      ]
+    },
+    {
+      "day": 15,
+      "title": "诗篇 8-88章",
+      "chapter_count": 81,
+      "verse_count": 1314,
+      "char_count": 31157,
+      "ranges": [
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "start_chapter": 8,
+          "end_chapter": 88
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 8
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 9
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 10
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 11
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 12
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 13
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 14
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 15
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 16
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 17
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 18
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 19
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 20
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 21
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 22
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 23
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 24
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 25
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 26
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 27
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 28
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 29
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 30
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 31
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 32
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 33
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 34
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 35
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 36
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 37
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 38
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 39
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 40
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 41
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 42
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 43
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 44
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 45
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 46
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 47
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 48
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 49
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 50
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 51
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 52
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 53
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 54
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 55
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 56
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 57
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 58
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 59
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 60
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 61
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 62
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 63
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 64
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 65
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 66
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 67
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 68
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 69
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 70
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 71
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 72
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 73
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 74
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 75
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 76
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 77
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 78
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 79
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 80
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 81
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 82
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 83
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 84
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 85
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 86
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 87
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 88
+        }
+      ]
+    },
+    {
+      "day": 16,
+      "title": "诗篇 89章 至 箴言 16章",
+      "chapter_count": 78,
+      "verse_count": 1547,
+      "char_count": 31054,
+      "ranges": [
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "start_chapter": 89,
+          "end_chapter": 150
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "start_chapter": 1,
+          "end_chapter": 16
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 89
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 90
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 91
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 92
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 93
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 94
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 95
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 96
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 97
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 98
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 99
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 100
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 101
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 102
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 103
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 104
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 105
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 106
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 107
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 108
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 109
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 110
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 111
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 112
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 113
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 114
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 115
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 116
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 117
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 118
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 119
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 120
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 121
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 122
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 123
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 124
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 125
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 126
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 127
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 128
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 129
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 130
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 131
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 132
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 133
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 134
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 135
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 136
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 137
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 138
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 139
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 140
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 141
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 142
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 143
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 144
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 145
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 146
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 147
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 148
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 149
+        },
+        {
+          "book_id": "19",
+          "book": "诗篇",
+          "chapter": 150
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 1
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 2
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 3
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 4
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 5
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 6
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 7
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 8
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 9
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 10
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 11
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 12
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 13
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 14
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 15
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 16
+        }
+      ]
+    },
+    {
+      "day": 17,
+      "title": "箴言 17章 至 以赛亚书 21章",
+      "chapter_count": 56,
+      "verse_count": 1179,
+      "char_count": 30833,
+      "ranges": [
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "start_chapter": 17,
+          "end_chapter": 31
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "start_chapter": 1,
+          "end_chapter": 12
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "start_chapter": 1,
+          "end_chapter": 8
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "start_chapter": 1,
+          "end_chapter": 21
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 17
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 18
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 19
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 20
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 21
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 22
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 23
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 24
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 25
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 26
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 27
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 28
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 29
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 30
+        },
+        {
+          "book_id": "20",
+          "book": "箴言",
+          "chapter": 31
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 1
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 2
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 3
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 4
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 5
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 6
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 7
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 8
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 9
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 10
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 11
+        },
+        {
+          "book_id": "21",
+          "book": "传道书",
+          "chapter": 12
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 1
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 2
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 3
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 4
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 5
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 6
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 7
+        },
+        {
+          "book_id": "22",
+          "book": "雅歌",
+          "chapter": 8
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 1
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 2
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 3
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 4
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 5
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 6
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 7
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 8
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 9
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 10
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 11
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 12
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 13
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 14
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 15
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 16
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 17
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 18
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 19
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 20
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 21
+        }
+      ]
+    },
+    {
+      "day": 18,
+      "title": "以赛亚书 22-66章",
+      "chapter_count": 45,
+      "verse_count": 894,
+      "char_count": 31186,
+      "ranges": [
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "start_chapter": 22,
+          "end_chapter": 66
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 22
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 23
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 24
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 25
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 26
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 27
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 28
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 29
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 30
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 31
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 32
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 33
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 34
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 35
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 36
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 37
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 38
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 39
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 40
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 41
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 42
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 43
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 44
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 45
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 46
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 47
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 48
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 49
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 50
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 51
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 52
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 53
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 54
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 55
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 56
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 57
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 58
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 59
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 60
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 61
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 62
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 63
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 64
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 65
+        },
+        {
+          "book_id": "23",
+          "book": "以赛亚书",
+          "chapter": 66
+        }
+      ]
+    },
+    {
+      "day": 19,
+      "title": "耶利米书 1-32章",
+      "chapter_count": 32,
+      "verse_count": 829,
+      "char_count": 30699,
+      "ranges": [
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "start_chapter": 1,
+          "end_chapter": 32
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 1
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 2
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 3
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 4
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 5
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 6
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 7
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 8
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 9
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 10
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 11
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 12
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 13
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 14
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 15
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 16
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 17
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 18
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 19
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 20
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 21
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 22
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 23
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 24
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 25
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 26
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 27
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 28
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 29
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 30
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 31
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 32
+        }
+      ]
+    },
+    {
+      "day": 20,
+      "title": "耶利米书 33章 至 以西结书 10章",
+      "chapter_count": 35,
+      "verse_count": 880,
+      "char_count": 30850,
+      "ranges": [
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "start_chapter": 33,
+          "end_chapter": 52
+        },
+        {
+          "book_id": "25",
+          "book": "耶利米哀歌",
+          "start_chapter": 1,
+          "end_chapter": 5
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "start_chapter": 1,
+          "end_chapter": 10
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 33
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 34
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 35
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 36
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 37
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 38
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 39
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 40
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 41
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 42
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 43
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 44
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 45
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 46
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 47
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 48
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 49
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 50
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 51
+        },
+        {
+          "book_id": "24",
+          "book": "耶利米书",
+          "chapter": 52
+        },
+        {
+          "book_id": "25",
+          "book": "耶利米哀歌",
+          "chapter": 1
+        },
+        {
+          "book_id": "25",
+          "book": "耶利米哀歌",
+          "chapter": 2
+        },
+        {
+          "book_id": "25",
+          "book": "耶利米哀歌",
+          "chapter": 3
+        },
+        {
+          "book_id": "25",
+          "book": "耶利米哀歌",
+          "chapter": 4
+        },
+        {
+          "book_id": "25",
+          "book": "耶利米哀歌",
+          "chapter": 5
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 1
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 2
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 3
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 4
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 5
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 6
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 7
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 8
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 9
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 10
+        }
+      ]
+    },
+    {
+      "day": 21,
+      "title": "以西结书 11-42章",
+      "chapter_count": 32,
+      "verse_count": 917,
+      "char_count": 30944,
+      "ranges": [
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "start_chapter": 11,
+          "end_chapter": 42
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 11
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 12
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 13
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 14
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 15
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 16
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 17
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 18
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 19
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 20
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 21
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 22
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 23
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 24
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 25
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 26
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 27
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 28
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 29
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 30
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 31
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 32
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 33
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 34
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 35
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 36
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 37
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 38
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 39
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 40
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 41
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 42
+        }
+      ]
+    },
+    {
+      "day": 22,
+      "title": "以西结书 43章 至 阿摩司书 8章",
+      "chapter_count": 43,
+      "verse_count": 923,
+      "char_count": 31288,
+      "ranges": [
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "start_chapter": 43,
+          "end_chapter": 48
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "start_chapter": 1,
+          "end_chapter": 12
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "start_chapter": 1,
+          "end_chapter": 14
+        },
+        {
+          "book_id": "29",
+          "book": "约珥书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "start_chapter": 1,
+          "end_chapter": 8
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 43
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 44
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 45
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 46
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 47
+        },
+        {
+          "book_id": "26",
+          "book": "以西结书",
+          "chapter": 48
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 1
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 2
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 3
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 4
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 5
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 6
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 7
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 8
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 9
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 10
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 11
+        },
+        {
+          "book_id": "27",
+          "book": "但以理书",
+          "chapter": 12
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 1
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 2
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 3
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 4
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 5
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 6
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 7
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 8
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 9
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 10
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 11
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 12
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 13
+        },
+        {
+          "book_id": "28",
+          "book": "何西阿书",
+          "chapter": 14
+        },
+        {
+          "book_id": "29",
+          "book": "约珥书",
+          "chapter": 1
+        },
+        {
+          "book_id": "29",
+          "book": "约珥书",
+          "chapter": 2
+        },
+        {
+          "book_id": "29",
+          "book": "约珥书",
+          "chapter": 3
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 1
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 2
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 3
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 4
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 5
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 6
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 7
+        },
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 8
+        }
+      ]
+    },
+    {
+      "day": 23,
+      "title": "阿摩司书 9章 至 马太福音 10章",
+      "chapter_count": 52,
+      "verse_count": 964,
+      "char_count": 31040,
+      "ranges": [
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "start_chapter": 9,
+          "end_chapter": 9
+        },
+        {
+          "book_id": "31",
+          "book": "俄巴底亚书",
+          "start_chapter": 1,
+          "end_chapter": 1
+        },
+        {
+          "book_id": "32",
+          "book": "约拿书",
+          "start_chapter": 1,
+          "end_chapter": 4
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "start_chapter": 1,
+          "end_chapter": 7
+        },
+        {
+          "book_id": "34",
+          "book": "那鸿书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "35",
+          "book": "哈巴谷书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "36",
+          "book": "西番雅书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "37",
+          "book": "哈该书",
+          "start_chapter": 1,
+          "end_chapter": 2
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "start_chapter": 1,
+          "end_chapter": 14
+        },
+        {
+          "book_id": "39",
+          "book": "玛拉基书",
+          "start_chapter": 1,
+          "end_chapter": 4
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "start_chapter": 1,
+          "end_chapter": 10
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "30",
+          "book": "阿摩司书",
+          "chapter": 9
+        },
+        {
+          "book_id": "31",
+          "book": "俄巴底亚书",
+          "chapter": 1
+        },
+        {
+          "book_id": "32",
+          "book": "约拿书",
+          "chapter": 1
+        },
+        {
+          "book_id": "32",
+          "book": "约拿书",
+          "chapter": 2
+        },
+        {
+          "book_id": "32",
+          "book": "约拿书",
+          "chapter": 3
+        },
+        {
+          "book_id": "32",
+          "book": "约拿书",
+          "chapter": 4
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 1
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 2
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 3
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 4
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 5
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 6
+        },
+        {
+          "book_id": "33",
+          "book": "弥迦书",
+          "chapter": 7
+        },
+        {
+          "book_id": "34",
+          "book": "那鸿书",
+          "chapter": 1
+        },
+        {
+          "book_id": "34",
+          "book": "那鸿书",
+          "chapter": 2
+        },
+        {
+          "book_id": "34",
+          "book": "那鸿书",
+          "chapter": 3
+        },
+        {
+          "book_id": "35",
+          "book": "哈巴谷书",
+          "chapter": 1
+        },
+        {
+          "book_id": "35",
+          "book": "哈巴谷书",
+          "chapter": 2
+        },
+        {
+          "book_id": "35",
+          "book": "哈巴谷书",
+          "chapter": 3
+        },
+        {
+          "book_id": "36",
+          "book": "西番雅书",
+          "chapter": 1
+        },
+        {
+          "book_id": "36",
+          "book": "西番雅书",
+          "chapter": 2
+        },
+        {
+          "book_id": "36",
+          "book": "西番雅书",
+          "chapter": 3
+        },
+        {
+          "book_id": "37",
+          "book": "哈该书",
+          "chapter": 1
+        },
+        {
+          "book_id": "37",
+          "book": "哈该书",
+          "chapter": 2
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 1
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 2
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 3
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 4
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 5
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 6
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 7
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 8
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 9
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 10
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 11
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 12
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 13
+        },
+        {
+          "book_id": "38",
+          "book": "撒迦利亚书",
+          "chapter": 14
+        },
+        {
+          "book_id": "39",
+          "book": "玛拉基书",
+          "chapter": 1
+        },
+        {
+          "book_id": "39",
+          "book": "玛拉基书",
+          "chapter": 2
+        },
+        {
+          "book_id": "39",
+          "book": "玛拉基书",
+          "chapter": 3
+        },
+        {
+          "book_id": "39",
+          "book": "玛拉基书",
+          "chapter": 4
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 1
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 2
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 3
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 4
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 5
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 6
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 7
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 8
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 9
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 10
+        }
+      ]
+    },
+    {
+      "day": 24,
+      "title": "马太福音 11章 至 马可福音 10章",
+      "chapter_count": 28,
+      "verse_count": 1181,
+      "char_count": 30576,
+      "ranges": [
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "start_chapter": 11,
+          "end_chapter": 28
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "start_chapter": 1,
+          "end_chapter": 10
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 11
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 12
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 13
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 14
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 15
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 16
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 17
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 18
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 19
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 20
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 21
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 22
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 23
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 24
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 25
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 26
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 27
+        },
+        {
+          "book_id": "40",
+          "book": "马太福音",
+          "chapter": 28
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 1
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 2
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 3
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 4
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 5
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 6
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 7
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 8
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 9
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 10
+        }
+      ]
+    },
+    {
+      "day": 25,
+      "title": "马可福音 11章 至 路加福音 19章",
+      "chapter_count": 25,
+      "verse_count": 1139,
+      "char_count": 31229,
+      "ranges": [
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "start_chapter": 11,
+          "end_chapter": 16
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "start_chapter": 1,
+          "end_chapter": 19
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 11
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 12
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 13
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 14
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 15
+        },
+        {
+          "book_id": "41",
+          "book": "马可福音",
+          "chapter": 16
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 1
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 2
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 3
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 4
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 5
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 6
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 7
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 8
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 9
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 10
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 11
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 12
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 13
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 14
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 15
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 16
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 17
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 18
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 19
+        }
+      ]
+    },
+    {
+      "day": 26,
+      "title": "路加福音 20章 至 约翰福音 21章",
+      "chapter_count": 26,
+      "verse_count": 1143,
+      "char_count": 30262,
+      "ranges": [
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "start_chapter": 20,
+          "end_chapter": 24
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "start_chapter": 1,
+          "end_chapter": 21
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 20
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 21
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 22
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 23
+        },
+        {
+          "book_id": "42",
+          "book": "路加福音",
+          "chapter": 24
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 1
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 2
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 3
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 4
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 5
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 6
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 7
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 8
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 9
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 10
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 11
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 12
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 13
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 14
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 15
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 16
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 17
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 18
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 19
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 20
+        },
+        {
+          "book_id": "43",
+          "book": "约翰福音",
+          "chapter": 21
+        }
+      ]
+    },
+    {
+      "day": 27,
+      "title": "使徒行传 1章 至 罗马书 2章",
+      "chapter_count": 30,
+      "verse_count": 1068,
+      "char_count": 31075,
+      "ranges": [
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "start_chapter": 1,
+          "end_chapter": 28
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "start_chapter": 1,
+          "end_chapter": 2
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 1
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 2
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 3
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 4
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 5
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 6
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 7
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 8
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 9
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 10
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 11
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 12
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 13
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 14
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 15
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 16
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 17
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 18
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 19
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 20
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 21
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 22
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 23
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 24
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 25
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 26
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 27
+        },
+        {
+          "book_id": "44",
+          "book": "使徒行传",
+          "chapter": 28
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 1
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 2
+        }
+      ]
+    },
+    {
+      "day": 28,
+      "title": "罗马书 3章 至 哥林多后书 13章",
+      "chapter_count": 43,
+      "verse_count": 1066,
+      "char_count": 30982,
+      "ranges": [
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "start_chapter": 3,
+          "end_chapter": 16
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "start_chapter": 1,
+          "end_chapter": 16
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "start_chapter": 1,
+          "end_chapter": 13
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 3
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 4
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 5
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 6
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 7
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 8
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 9
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 10
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 11
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 12
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 13
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 14
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 15
+        },
+        {
+          "book_id": "45",
+          "book": "罗马书",
+          "chapter": 16
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 1
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 2
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 3
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 4
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 5
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 6
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 7
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 8
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 9
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 10
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 11
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 12
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 13
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 14
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 15
+        },
+        {
+          "book_id": "46",
+          "book": "哥林多前书",
+          "chapter": 16
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 1
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 2
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 3
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 4
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 5
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 6
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 7
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 8
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 9
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 10
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 11
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 12
+        },
+        {
+          "book_id": "47",
+          "book": "哥林多后书",
+          "chapter": 13
+        }
+      ]
+    },
+    {
+      "day": 29,
+      "title": "加拉太书 1章 至 希伯来书 9章",
+      "chapter_count": 51,
+      "verse_count": 1076,
+      "char_count": 30611,
+      "ranges": [
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "start_chapter": 1,
+          "end_chapter": 6
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "start_chapter": 1,
+          "end_chapter": 6
+        },
+        {
+          "book_id": "50",
+          "book": "腓立比书",
+          "start_chapter": 1,
+          "end_chapter": 4
+        },
+        {
+          "book_id": "51",
+          "book": "歌罗西书",
+          "start_chapter": 1,
+          "end_chapter": 4
+        },
+        {
+          "book_id": "52",
+          "book": "帖撒罗尼迦前书",
+          "start_chapter": 1,
+          "end_chapter": 5
+        },
+        {
+          "book_id": "53",
+          "book": "帖撒罗尼迦后书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "start_chapter": 1,
+          "end_chapter": 6
+        },
+        {
+          "book_id": "55",
+          "book": "提摩太后书",
+          "start_chapter": 1,
+          "end_chapter": 4
+        },
+        {
+          "book_id": "56",
+          "book": "提多书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "57",
+          "book": "腓利门书",
+          "start_chapter": 1,
+          "end_chapter": 1
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "start_chapter": 1,
+          "end_chapter": 9
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "chapter": 1
+        },
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "chapter": 2
+        },
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "chapter": 3
+        },
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "chapter": 4
+        },
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "chapter": 5
+        },
+        {
+          "book_id": "48",
+          "book": "加拉太书",
+          "chapter": 6
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "chapter": 1
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "chapter": 2
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "chapter": 3
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "chapter": 4
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "chapter": 5
+        },
+        {
+          "book_id": "49",
+          "book": "以弗所书",
+          "chapter": 6
+        },
+        {
+          "book_id": "50",
+          "book": "腓立比书",
+          "chapter": 1
+        },
+        {
+          "book_id": "50",
+          "book": "腓立比书",
+          "chapter": 2
+        },
+        {
+          "book_id": "50",
+          "book": "腓立比书",
+          "chapter": 3
+        },
+        {
+          "book_id": "50",
+          "book": "腓立比书",
+          "chapter": 4
+        },
+        {
+          "book_id": "51",
+          "book": "歌罗西书",
+          "chapter": 1
+        },
+        {
+          "book_id": "51",
+          "book": "歌罗西书",
+          "chapter": 2
+        },
+        {
+          "book_id": "51",
+          "book": "歌罗西书",
+          "chapter": 3
+        },
+        {
+          "book_id": "51",
+          "book": "歌罗西书",
+          "chapter": 4
+        },
+        {
+          "book_id": "52",
+          "book": "帖撒罗尼迦前书",
+          "chapter": 1
+        },
+        {
+          "book_id": "52",
+          "book": "帖撒罗尼迦前书",
+          "chapter": 2
+        },
+        {
+          "book_id": "52",
+          "book": "帖撒罗尼迦前书",
+          "chapter": 3
+        },
+        {
+          "book_id": "52",
+          "book": "帖撒罗尼迦前书",
+          "chapter": 4
+        },
+        {
+          "book_id": "52",
+          "book": "帖撒罗尼迦前书",
+          "chapter": 5
+        },
+        {
+          "book_id": "53",
+          "book": "帖撒罗尼迦后书",
+          "chapter": 1
+        },
+        {
+          "book_id": "53",
+          "book": "帖撒罗尼迦后书",
+          "chapter": 2
+        },
+        {
+          "book_id": "53",
+          "book": "帖撒罗尼迦后书",
+          "chapter": 3
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "chapter": 1
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "chapter": 2
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "chapter": 3
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "chapter": 4
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "chapter": 5
+        },
+        {
+          "book_id": "54",
+          "book": "提摩太前书",
+          "chapter": 6
+        },
+        {
+          "book_id": "55",
+          "book": "提摩太后书",
+          "chapter": 1
+        },
+        {
+          "book_id": "55",
+          "book": "提摩太后书",
+          "chapter": 2
+        },
+        {
+          "book_id": "55",
+          "book": "提摩太后书",
+          "chapter": 3
+        },
+        {
+          "book_id": "55",
+          "book": "提摩太后书",
+          "chapter": 4
+        },
+        {
+          "book_id": "56",
+          "book": "提多书",
+          "chapter": 1
+        },
+        {
+          "book_id": "56",
+          "book": "提多书",
+          "chapter": 2
+        },
+        {
+          "book_id": "56",
+          "book": "提多书",
+          "chapter": 3
+        },
+        {
+          "book_id": "57",
+          "book": "腓利门书",
+          "chapter": 1
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 1
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 2
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 3
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 4
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 5
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 6
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 7
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 8
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 9
+        }
+      ]
+    },
+    {
+      "day": 30,
+      "title": "希伯来书 10章 至 启示录 22章",
+      "chapter_count": 47,
+      "verse_count": 970,
+      "char_count": 30953,
+      "ranges": [
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "start_chapter": 10,
+          "end_chapter": 13
+        },
+        {
+          "book_id": "59",
+          "book": "雅各书",
+          "start_chapter": 1,
+          "end_chapter": 5
+        },
+        {
+          "book_id": "60",
+          "book": "彼得前书",
+          "start_chapter": 1,
+          "end_chapter": 5
+        },
+        {
+          "book_id": "61",
+          "book": "彼得后书",
+          "start_chapter": 1,
+          "end_chapter": 3
+        },
+        {
+          "book_id": "62",
+          "book": "约翰一书",
+          "start_chapter": 1,
+          "end_chapter": 5
+        },
+        {
+          "book_id": "63",
+          "book": "约翰二书",
+          "start_chapter": 1,
+          "end_chapter": 1
+        },
+        {
+          "book_id": "64",
+          "book": "约翰三书",
+          "start_chapter": 1,
+          "end_chapter": 1
+        },
+        {
+          "book_id": "65",
+          "book": "犹大书",
+          "start_chapter": 1,
+          "end_chapter": 1
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "start_chapter": 1,
+          "end_chapter": 22
+        }
+      ],
+      "chapters": [
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 10
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 11
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 12
+        },
+        {
+          "book_id": "58",
+          "book": "希伯来书",
+          "chapter": 13
+        },
+        {
+          "book_id": "59",
+          "book": "雅各书",
+          "chapter": 1
+        },
+        {
+          "book_id": "59",
+          "book": "雅各书",
+          "chapter": 2
+        },
+        {
+          "book_id": "59",
+          "book": "雅各书",
+          "chapter": 3
+        },
+        {
+          "book_id": "59",
+          "book": "雅各书",
+          "chapter": 4
+        },
+        {
+          "book_id": "59",
+          "book": "雅各书",
+          "chapter": 5
+        },
+        {
+          "book_id": "60",
+          "book": "彼得前书",
+          "chapter": 1
+        },
+        {
+          "book_id": "60",
+          "book": "彼得前书",
+          "chapter": 2
+        },
+        {
+          "book_id": "60",
+          "book": "彼得前书",
+          "chapter": 3
+        },
+        {
+          "book_id": "60",
+          "book": "彼得前书",
+          "chapter": 4
+        },
+        {
+          "book_id": "60",
+          "book": "彼得前书",
+          "chapter": 5
+        },
+        {
+          "book_id": "61",
+          "book": "彼得后书",
+          "chapter": 1
+        },
+        {
+          "book_id": "61",
+          "book": "彼得后书",
+          "chapter": 2
+        },
+        {
+          "book_id": "61",
+          "book": "彼得后书",
+          "chapter": 3
+        },
+        {
+          "book_id": "62",
+          "book": "约翰一书",
+          "chapter": 1
+        },
+        {
+          "book_id": "62",
+          "book": "约翰一书",
+          "chapter": 2
+        },
+        {
+          "book_id": "62",
+          "book": "约翰一书",
+          "chapter": 3
+        },
+        {
+          "book_id": "62",
+          "book": "约翰一书",
+          "chapter": 4
+        },
+        {
+          "book_id": "62",
+          "book": "约翰一书",
+          "chapter": 5
+        },
+        {
+          "book_id": "63",
+          "book": "约翰二书",
+          "chapter": 1
+        },
+        {
+          "book_id": "64",
+          "book": "约翰三书",
+          "chapter": 1
+        },
+        {
+          "book_id": "65",
+          "book": "犹大书",
+          "chapter": 1
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 1
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 2
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 3
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 4
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 5
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 6
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 7
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 8
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 9
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 10
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 11
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 12
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 13
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 14
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 15
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 16
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 17
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 18
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 19
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 20
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 21
+        },
+        {
+          "book_id": "66",
+          "book": "启示录",
+          "chapter": 22
+        }
+      ]
+    }
+  ]
+}

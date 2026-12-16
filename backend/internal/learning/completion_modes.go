@@ -9,8 +9,19 @@ func DailyTaskTypeEnabled(settings map[string]any, taskType string) bool {
 		config, ok := nestedMap(settings, "task_sections", "daily", "verse")
 		return ok && mapBool(config, "enabled", false)
 	}
+	mergedScriptures, independentScriptures := dailyScriptureEnabledItems(settings)
 	if !SeparateDailyCheckins(settings) {
-		return taskType == "daily_devotion" && DailyTaskEnabled(settings)
+		switch taskType {
+		case "daily_devotion":
+			return dailyComponentEnabled(settings, "daily_devotion") || len(mergedScriptures) > 0
+		case "daily_scripture":
+			return len(independentScriptures) > 0
+		default:
+			return false
+		}
+	}
+	if taskType == "daily_scripture" {
+		return len(mergedScriptures) > 0 || len(independentScriptures) > 0
 	}
 	return dailyComponentEnabled(settings, taskType)
 }
@@ -20,16 +31,24 @@ func DailyTaskTypeEnabledOnDate(settings map[string]any, taskType, date string) 
 		_, ok := DailyVersePlan(settings, date)
 		return ok
 	}
+	mergedScriptures, independentScriptures := dailyScriptureActiveItemsOnDate(settings, date)
 	if !SeparateDailyCheckins(settings) {
-		if taskType != "daily_devotion" {
+		switch taskType {
+		case "daily_devotion":
+			return dailyDevotionEnabledOnDate(settings, date) || len(mergedScriptures) > 0
+		case "daily_scripture":
+			return len(independentScriptures) > 0
+		default:
 			return false
 		}
-		return dailyDevotionEnabledOnDate(settings, date) || dailyComponentEnabledOnDate(settings, "daily_scripture", date)
 	}
 	if taskType == "daily_devotion" {
 		return dailyDevotionEnabledOnDate(settings, date)
 	}
-	return dailyComponentEnabledOnDate(settings, taskType, date)
+	if taskType == "daily_scripture" {
+		return len(mergedScriptures) > 0 || len(independentScriptures) > 0
+	}
+	return false
 }
 
 func dailyComponentEnabledOnDate(settings map[string]any, taskType, date string) bool {
@@ -110,30 +129,43 @@ func customDailyDevotionPlan(config map[string]any, date string) (map[string]any
 
 func dailyTasks(date string, settings map[string]any) []TodayTaskVO {
 	var tasks []TodayTaskVO
-	for _, taskType := range []string{"daily_devotion", "daily_scripture"} {
-		if !DailyTaskTypeEnabledOnDate(settings, taskType, date) {
-			continue
-		}
+	separate := SeparateDailyCheckins(settings)
+	mergedScriptures, independentScriptures := dailyScriptureActiveItemsOnDate(settings, date)
+	devotionActive := dailyDevotionEnabledOnDate(settings, date)
+	scriptureLabel := nestedString(settings, []string{"task_sections", "daily", "scripture", "label"}, "每日读经")
+
+	if (separate && devotionActive) || (!separate && (devotionActive || len(mergedScriptures) > 0)) {
 		title := nestedString(settings, []string{"task_sections", "daily", "label"}, "每日灵修")
 		summary := "今天的灵修与读经"
-		if SeparateDailyCheckins(settings) {
+		if separate {
 			title = nestedString(settings, []string{"task_sections", "daily", "devotion", "title"}, "每日灵修")
-			if taskType == "daily_scripture" {
-				title = nestedString(settings, []string{"task_sections", "daily", "scripture", "label"}, "每日读经")
-			}
 			summary = title
 		}
-		if taskType == "daily_devotion" {
-			if config, ok := effectiveDailyComponent(settings, "devotion", date); ok {
-				if plan, found := customDailyDevotionPlan(config, date); found {
-					title = firstNonEmpty(asString(plan["title"]), title)
-					summary = title
-				}
+		if config, ok := effectiveDailyComponent(settings, "devotion", date); ok {
+			if plan, found := customDailyDevotionPlan(config, date); found {
+				title = firstNonEmpty(asString(plan["title"]), title)
+				summary = title
 			}
 		}
 		tasks = append(tasks, TodayTaskVO{
-			ID: taskType, Type: taskType, Kind: todayTaskKind(taskType),
+			ID: "daily_devotion", Type: "daily_devotion", Kind: todayTaskKind("daily_devotion"),
 			Title: title, Detail: title, Summary: summary,
+			Required: true, Status: "pending",
+		})
+	}
+	if separate && len(mergedScriptures) > 0 {
+		tasks = append(tasks, TodayTaskVO{
+			ID: "daily_scripture", Type: "daily_scripture", Kind: todayTaskKind("daily_scripture"),
+			Title: scriptureLabel, Detail: scriptureLabel, Summary: scriptureLabel,
+			Required: true, Status: "pending",
+		})
+	}
+	for _, item := range independentScriptures {
+		id := scriptureItemID(item)
+		title := dailyScriptureItemTitle(scriptureLabel, item, date)
+		tasks = append(tasks, TodayTaskVO{
+			ID: "daily_scripture:" + id, Type: "daily_scripture", Kind: todayTaskKind("daily_scripture"),
+			Part: id, Title: title, Detail: title, Summary: title,
 			Required: true, Status: "pending",
 		})
 	}
