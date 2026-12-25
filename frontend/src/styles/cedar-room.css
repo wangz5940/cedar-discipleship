@@ -18,7 +18,7 @@
 .app-mobile-nav button:focus-visible { outline-offset: -3px; }
 body :is(.sidebar .nav, .app-mobile-nav, .mobilebar, .mobile-learning-sections, .course-source-tabs, .admin-tabs) button { font-weight: 600; }
 body :is(.sidebar .nav, .app-mobile-nav, .mobilebar, .mobile-learning-sections, .course-source-tabs, .admin-tabs) button.active { font-weight: 700; }
-.sidebar .brandmark { background: var(--cd-primary-soft); color: var(--cd-primary); border-radius: 12px; }
+.sidebar .brandmark { background: linear-gradient(160deg, #1f6347 0%, #0b3424 100%); color: #ffffff; border-radius: 11px; }
 .sidebar .nav button > svg { flex-shrink: 0; }
 .sidebar .sidefoot, .sidebar .nav .separator { border-color: var(--cd-border); }
 .sidebar .nav .separator { background: var(--cd-border); }
@@ -157,6 +157,7 @@ body :is(.sidebar .nav, .app-mobile-nav, .mobilebar, .mobile-learning-sections, 
 .cd-login-screen .cd-login-container { width: min(960px, 100%); max-width: 960px; }
 .cd-login-screen .app-login-card { display: grid; grid-template-columns: 1.1fr 1fr; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 24px 80px #1724350b; }
 .cd-login-screen .app-login-hero { padding: 48px; margin: 0; background: var(--cd-primary); color: var(--cd-on-primary); text-align: left; display: flex; flex-direction: column; align-items: flex-start; }
+.app-login-hero .brandmark { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.2); }
 .app-login-hero .brandcopy b { color: var(--cd-on-primary); }
 .app-login-hero .brandcopy .eyebrow { color: var(--cd-on-primary-muted); }
 .app-login-hero .brand { margin-bottom: 64px; }

@@ -32,5 +32,9 @@ describe('main-screen installation', () => {
     expect(manifest.id).toBe('/'); expect(manifest.start_url).toBe('/launch'); expect(manifest.display).toBe('standalone');
     expect(manifest.icons.map(icon => icon.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
     for (const icon of manifest.icons) expect(readFileSync(new URL(`../../public${icon.src}`, import.meta.url)).length).toBeGreaterThan(0);
+    expect(readFileSync(new URL('../../public/apple-touch-icon.png', import.meta.url)).length).toBeGreaterThan(0);
+    const nginxConf = readFileSync(new URL('../../nginx.conf', import.meta.url), 'utf8');
+    expect(nginxConf).toContain('apple-touch-icon');
+    expect(nginxConf).toContain('app-icon-192');
   });
 });

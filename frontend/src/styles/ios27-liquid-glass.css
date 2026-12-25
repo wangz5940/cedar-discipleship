@@ -260,10 +260,10 @@ body {
 }
 
 .sidebar .brandmark {
-  border-radius: 14px;
-  background: var(--cd-primary);
+  border-radius: 11px;
+  background: linear-gradient(160deg, #1f6347 0%, #0b3424 100%);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(35, 65, 106, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 16px rgba(11, 52, 36, 0.24), inset 0 0 0 0.5px rgba(255, 255, 255, 0.26);
 }
 
 .sidebar .nav button {
