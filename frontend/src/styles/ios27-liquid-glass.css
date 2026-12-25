@@ -41,7 +41,9 @@
     inset 0 -40px 10px -40px rgba(40, 40, 40, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
 
-  /* Geometry & Typography */
+  /* Geometry, Motion & Typography */
+  --cedar-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --cedar-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --cd-radius-base: 12px;
   --cd-radius-card: 24px;
   --cd-radius-dialog: 34px;
@@ -168,7 +170,10 @@
   .ios27-select-backdrop,
   .ios27-select-menu,
   .app-overlay,
-  .app-overlay__panel {
+  .app-overlay__panel,
+  .app-more-backdrop,
+  .app-more-dialog,
+  .study-viewer-overlay {
     animation-duration: 0.2s !important;
     transition-duration: 0.2s !important;
   }
@@ -267,7 +272,7 @@ body {
   padding: 0 12px;
   gap: 10px;
   font-weight: 600;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.18s var(--cedar-ease-spring), background-color 0.2s ease, color 0.2s ease;
 }
 
 .sidebar .nav button:active {
@@ -344,7 +349,7 @@ body {
   padding: 8px 14px;
   border-radius: 22px;
   border: 0.5px solid transparent;
-  transition: background-color 0.25s ease, backdrop-filter 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .app-content-toolbar.is-scrolled,
@@ -426,7 +431,7 @@ body {
   border-radius: 9999px;
 }
 
-/* Interactive Buttons (Snappy spring press, hover gated to fine pointer) */
+/* Interactive Buttons (Crisp iOS press, zero cartoonish overshoot) */
 .checkin-page .task .actions > button,
 .cedar-app-shell button.primary,
 .cedar-app-shell button.secondary,
@@ -435,11 +440,11 @@ body {
 .cedar-app-shell button.danger {
   min-height: 44px;
   border-radius: 9999px;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, background-color 0.18s ease;
+  transition: transform 0.16s var(--cedar-ease-spring), filter 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .cedar-app-shell button:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -682,7 +687,7 @@ body {
   border-bottom: 2px solid #ffffff;
   transform: rotate(-45deg) scale(0);
   margin-top: -2px;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.18s var(--cedar-ease-spring);
 }
 
 .cedar-app-shell input[type="checkbox"]:checked,
@@ -752,6 +757,8 @@ body {
   max-height: min(76dvh, 620px);
   border-radius: var(--cd-radius-sheet) var(--cd-radius-sheet) 0 0;
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transition: transform 0.36s var(--cedar-ease-sheet);
+  will-change: transform;
 }
 
 /* Kit 27.0.2 Sheet Grabber: 58x4px @ top 5px */
@@ -912,14 +919,28 @@ body {
   cursor: pointer;
 }
 
-.ios27-select-fade-enter-active,
-.ios27-select-fade-leave-active {
-  transition: opacity 0.2s ease;
+.ios27-select-fade-enter-active {
+  transition: opacity 0.28s var(--cedar-ease-sheet);
 }
 
-.ios27-select-fade-enter-active .ios27-select-menu,
-.ios27-select-fade-leave-active .ios27-select-menu {
-  transition: transform 0.26s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.2s ease;
+.ios27-select-fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.ios27-select-fade-enter-active .ios27-select-menu:not(.is-mobile) {
+  transition: transform 0.24s var(--cedar-ease-spring), opacity 0.2s ease;
+}
+
+.ios27-select-fade-leave-active .ios27-select-menu:not(.is-mobile) {
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.ios27-select-fade-enter-active .ios27-select-menu.is-mobile {
+  transition: transform 0.4s var(--cedar-ease-sheet);
+}
+
+.ios27-select-fade-leave-active .ios27-select-menu.is-mobile {
+  transition: transform 0.28s var(--cedar-ease-sheet);
 }
 
 .ios27-select-fade-enter-from,
@@ -929,12 +950,93 @@ body {
 
 .ios27-select-fade-enter-from .ios27-select-menu:not(.is-mobile),
 .ios27-select-fade-leave-to .ios27-select-menu:not(.is-mobile) {
-  transform: scale(0.95) translateY(-4px);
+  opacity: 0;
+  transform: scale(0.96) translate3d(0, -4px, 0);
 }
 
 .ios27-select-fade-enter-from .ios27-select-menu.is-mobile,
 .ios27-select-fade-leave-to .ios27-select-menu.is-mobile {
-  transform: translateY(100%);
+  opacity: 1;
+  transform: translate3d(0, 100%, 0);
+}
+
+/* Unified iOS Sheet & Modal Page Transitions (More Menu + Study Player) */
+.app-overlay .cd-dialog,
+.app-more-backdrop,
+.app-more-dialog {
+  animation: none !important;
+}
+
+.app-more-dialog {
+  transition: transform 0.36s var(--cedar-ease-sheet);
+  will-change: transform;
+}
+
+.ios27-sheet-enter-active {
+  transition: opacity 0.28s var(--cedar-ease-sheet);
+}
+
+.ios27-sheet-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.ios27-sheet-enter-active .app-more-dialog {
+  transition: transform 0.34s var(--cedar-ease-spring), opacity 0.24s var(--cedar-ease-spring);
+}
+
+.ios27-sheet-leave-active .app-more-dialog {
+  transition: transform 0.22s var(--cedar-ease-sheet), opacity 0.18s ease;
+}
+
+.ios27-sheet-enter-from,
+.ios27-sheet-leave-to {
+  opacity: 0;
+}
+
+.ios27-sheet-enter-from .app-more-dialog,
+.ios27-sheet-leave-to .app-more-dialog {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.95);
+}
+
+@media (max-width: 767px) {
+  .ios27-sheet-enter-active .app-more-dialog {
+    transition: transform 0.4s var(--cedar-ease-sheet);
+  }
+
+  .ios27-sheet-leave-active .app-more-dialog {
+    transition: transform 0.28s var(--cedar-ease-sheet);
+  }
+
+  .ios27-sheet-enter-from .app-more-dialog,
+  .ios27-sheet-leave-to .app-more-dialog {
+    opacity: 1;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.ios27-page-slide-enter-active {
+  transition: transform 0.38s var(--cedar-ease-sheet), opacity 0.24s ease;
+  will-change: transform, opacity;
+}
+
+.ios27-page-slide-leave-active {
+  transition: transform 0.26s var(--cedar-ease-sheet), opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.ios27-page-slide-enter-from,
+.ios27-page-slide-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+
+@media (max-width: 767px) {
+  .ios27-page-slide-enter-from,
+  .ios27-page-slide-leave-to {
+    opacity: 1;
+    transform: translate3d(0, 100%, 0);
+  }
 }
 
 /* ==========================================================================
@@ -1042,11 +1144,11 @@ body {
 .date-calendar .date-calendar__day {
   border-radius: 9999px !important;
   min-height: 44px;
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s var(--cedar-ease-spring);
 }
 
 .date-calendar .date-calendar__day:active:not(:disabled) {
-  transform: scale(0.90);
+  transform: scale(0.92);
 }
 
 .date-calendar .date-calendar__day.selected {
@@ -1292,7 +1394,7 @@ body {
       0 2px 8px rgba(25, 32, 41, 0.08),
       var(--cedar-ios27-rim),
       var(--cedar-ios27-inner-rim);
-    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.24s var(--cedar-ease-spring);
   }
 
   :root[data-theme="dark"] .mobilebar.app-mobile-nav.ios27-mobile-tabbar {
@@ -1303,7 +1405,7 @@ body {
   }
 
   .mobilebar.app-mobile-nav.ios27-mobile-tabbar.is-scrubbing {
-    transform: scale(1.018);
+    transform: scale(1.012);
   }
 
   .ios27-tabbar-lens {

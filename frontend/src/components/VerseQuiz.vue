@@ -301,8 +301,10 @@ async function grade() {
 </script>
 
 <template>
-  <div v-if="open" class="recite-overlay" role="presentation" @click.self="emit('close')">
-    <section class="recite-modal" role="dialog" aria-modal="true" aria-label="背经默写测试">
+  <Teleport to="body">
+    <Transition name="recite-modal">
+      <div v-if="open" class="recite-overlay" role="presentation" @click.self="emit('close')">
+        <section class="recite-modal" role="dialog" aria-modal="true" aria-label="背经默写测试">
       <header class="recite-header">
         <h2>背经默写 | {{ task?.title || '本周背经' }}</h2>
         <button type="button" class="recite-close" aria-label="关闭" @click="emit('close')">✕</button>
@@ -368,13 +370,25 @@ async function grade() {
           <p v-if="syncError" class="recite-message">服务器记录暂不可用；本地记录仅保存在此浏览器。</p>
         </section>
       </div>
-    </section>
-  </div>
+        </section>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
 .recite-overlay { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 48%); }
-.recite-modal { width: min(920px, 100%); max-height: 90dvh; overflow: hidden; border-radius: 12px; background: #fff; }
+.recite-modal { width: min(920px, 100%); max-height: 90dvh; overflow: hidden; border-radius: 12px; background: #fff; will-change: transform, opacity; }
+.recite-modal-enter-active { transition: opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1); }
+.recite-modal-leave-active { transition: opacity 0.2s ease; }
+.recite-modal-enter-active .recite-modal { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.recite-modal-leave-active .recite-modal { transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease; }
+.recite-modal-enter-from, .recite-modal-leave-to { opacity: 0; }
+.recite-modal-enter-from .recite-modal { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+.recite-modal-leave-to .recite-modal { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); }
+@media (max-width: 767px) {
+  .recite-modal-enter-from .recite-modal, .recite-modal-leave-to .recite-modal { opacity: 1; transform: translate3d(0, 100%, 0); }
+}
 .recite-header { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--cd-border); }
 .recite-header::before { content: ''; }
 .recite-header h2 { margin: 0; font-size: 20px; text-align: center; }

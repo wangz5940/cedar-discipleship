@@ -41,15 +41,18 @@ defineProps({
   overflow-wrap: anywhere;
 }
 
-.app-toast-enter-active,
+.app-toast-enter-active {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .app-toast-leave-active {
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .app-toast-enter-from,
 .app-toast-leave-to {
   opacity: 0;
-  transform: translate(-50%, var(--cd-space-2));
+  transform: translate3d(-50%, 10px, 0) scale(0.95);
 }
 
 @media (max-width: 767px) {

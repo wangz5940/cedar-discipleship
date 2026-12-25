@@ -221,15 +221,18 @@ function openAdjacentItem(item) {
 </script>
 
 <template>
-  <div v-if="viewer?.type === 'ovcm'" v-dialog-focus="closeViewer" class="study-viewer-overlay" aria-label="课程播放器">
-    <OriginalCoursePlayer :catalogue-course="viewer.course" :course-id="viewer.course.id" :lesson-id="viewer.lesson.id" :lessons="viewer.course.lessons" :title="viewer.title" :start-time="viewer.startTime" :resume-playback="viewer.resumePlayback" :show-favorites="false" :sync-parent-route="false" @close="closeViewer" />
-  </div>
-  <div v-if="viewer && isMediaViewer" v-dialog-focus="closeViewer" class="study-viewer-overlay" aria-label="课程播放器">
-    <UploadedCoursePlayer :lesson="currentMediaLesson" :lessons="mediaLessons" :companions="companionItems" :title="activeSection?.label || '课程学习'" :start-time="viewer.startTime || 0" :resume-playback="viewer.resumePlayback !== false" :autoplay="viewer.autoplay || false" @select="openItem($event.lesson, $event.time, $event.autoplay)" @open-resource="openItemInNewWindow" @close="closeViewer" />
-  </div>
+  <Transition name="ios27-page-slide">
+    <div v-if="viewer?.type === 'ovcm'" v-dialog-focus="closeViewer" class="study-viewer-overlay" aria-label="课程播放器">
+      <OriginalCoursePlayer :catalogue-course="viewer.course" :course-id="viewer.course.id" :lesson-id="viewer.lesson.id" :lessons="viewer.course.lessons" :title="viewer.title" :start-time="viewer.startTime" :resume-playback="viewer.resumePlayback" :show-favorites="false" :sync-parent-route="false" @close="closeViewer" />
+    </div>
+  </Transition>
+  <Transition name="ios27-page-slide">
+    <div v-if="viewer && isMediaViewer" v-dialog-focus="closeViewer" class="study-viewer-overlay" aria-label="课程播放器">
+      <UploadedCoursePlayer :lesson="currentMediaLesson" :lessons="mediaLessons" :companions="companionItems" :title="activeSection?.label || '课程学习'" :start-time="viewer.startTime || 0" :resume-playback="viewer.resumePlayback !== false" :autoplay="viewer.autoplay || false" @select="openItem($event.lesson, $event.time, $event.autoplay)" @open-resource="openItemInNewWindow" @close="closeViewer" />
+    </div>
+  </Transition>
   <AppOverlay
-    v-if="viewer && !isMediaViewer && viewer.type !== 'ovcm'"
-    :open="Boolean(viewer)"
+    :open="Boolean(viewer && !isMediaViewer && viewer.type !== 'ovcm')"
     variant="viewer"
     title-id="content-viewer-title"
     :panel-class="['viewer-modal', {
@@ -329,11 +332,12 @@ function openAdjacentItem(item) {
         </aside>
 
         <div
+          v-if="viewer"
           ref="readerMain"
           class="viewer-main"
           :class="{
             'viewer-main-video': isMediaViewer,
-            'viewer-main-pdf': viewer.type === 'pdf',
+            'viewer-main-pdf': viewer?.type === 'pdf',
           }"
           @scroll.passive="updateReaderProgress"
         >

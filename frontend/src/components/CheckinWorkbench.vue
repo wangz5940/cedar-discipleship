@@ -354,19 +354,19 @@ async function exportStatsChart() {
 .summarycount { font-size: 32px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .summary h2 { margin-bottom: 4px; }
 .progress { width: 100%; height: 5px; border-radius: 6px; overflow: hidden; background: var(--cd-primary-soft); }
-.progress span { display: block; height: 100%; background: var(--cd-primary); border-radius: inherit; }
+.progress span { display: block; height: 100%; background: var(--cd-primary); border-radius: inherit; transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
 .grid { grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .grid > * { min-width: 0; }
 .sectiontitle { margin-bottom: 12px; }
 .tasks { display: grid; gap: 12px; padding: 0; border: 0; background: transparent; box-shadow: none; }
-.task { display: grid; gap: 16px; padding: 20px; border: 1px solid var(--cd-border); border-radius: var(--cd-radius-card); background: var(--cd-surface); box-shadow: none; }
+.task { display: grid; gap: 16px; padding: 20px; border: 1px solid var(--cd-border); border-radius: var(--cd-radius-card); background: var(--cd-surface); box-shadow: none; transition: background-color 0.22s ease, border-color 0.22s ease; }
 .task.is-completed { border-color: var(--cd-status-border); border-inline-start: 4px solid var(--cd-status-strong); background: var(--cd-status-subtle); }
 .task.is-pending { border-color: var(--cd-status-border); border-inline-start: 4px solid var(--cd-status-accent); background: var(--cd-status-subtle); }
 .task__header { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .task__heading { min-width: 0; }
 .task__body { min-width: 0; }
 .tasktype { min-width: 0; color: var(--cd-muted); font-size: 12px; }
-.task-status { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.task-status { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease; }
 .task-status.completed { border-color: var(--cd-status-strong); background: var(--cd-status-strong); color: #fff; }
 .task-status.pending { border-color: var(--cd-status-border); background: var(--cd-status-soft); color: var(--cd-status); }
 .task-name { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
