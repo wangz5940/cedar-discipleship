@@ -63,10 +63,9 @@ export function useSheetDrag({ enabled = () => true, onDismiss, threshold = 88, 
       currentTarget.releasePointerCapture(event.pointerId);
     }
     const cancelled = event.type === 'pointercancel';
-    const shouldClose = !cancelled && (
-      dragY.value > threshold ||
-      (dragY.value > 24 && velocityY > velocityThreshold)
-    );
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const recentFlick = now - lastTime < 100 && dragY.value > 24 && velocityY > velocityThreshold;
+    const shouldClose = !cancelled && (dragY.value > threshold || recentFlick);
 
     dragging.value = false;
     pointerId = null;
