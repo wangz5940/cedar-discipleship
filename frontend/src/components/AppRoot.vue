@@ -24,6 +24,7 @@ import { useLearningRemindersStore } from '../stores/learningReminders';
 import { syncLearningPushSubscription, unsubscribeLearningPush, usesInAppReminders } from '../runtime/learningNotifications';
 import { lazyPage } from '../ui/lazyPage';
 import { vDialogFocus } from '../ui/dialogFocus';
+import { useSheetDrag } from '../ui/useSheetDrag';
 import { useAppStateStore } from '../stores/appState';
 import { useCheckinWorkbenchStore } from '../stores/checkinWorkbench';
 import { useDownloadManagerStore } from '../stores/downloadManager';
@@ -234,6 +235,14 @@ const resourcePrimaryCategory = computed(() => {
 const isLoggingIn = ref(false);
 const loginError = ref('');
 const showMobileMoreMenu = ref(false);
+const moreSheetDrag = useSheetDrag({
+  enabled: () => typeof window !== 'undefined' && window.innerWidth < 768,
+  onDismiss: () => { showMobileMoreMenu.value = false; },
+});
+const moreSheetStyle = moreSheetDrag.sheetStyle;
+watch(showMobileMoreMenu, (isOpen) => {
+  if (isOpen) moreSheetDrag.reset();
+});
 
 async function submitLogin() {
   if (isLoggingIn.value) return;
@@ -639,93 +648,113 @@ async function refreshResources() {
   </div>
 
   <!-- Mobile More Menu Dialog -->
-  <Transition name="cd-fade">
-    <div
-      v-if="showMobileMoreMenu"
-      class="cd-dialog-backdrop"
-      @click.self="showMobileMoreMenu = false"
-    >
-      <section v-dialog-focus="() => { showMobileMoreMenu = false; }" class="cd-dialog app-more-dialog" aria-label="账户与更多功能">
-        <div class="ios27-sheet-grabber" aria-hidden="true"></div>
-        <header class="cd-dialog-head">
-          <div class="inline app-dialog-account">
-            <div class="avatar">{{ (user?.member_name || user?.display_name || user?.username || '?').slice(0, 1) }}</div>
-            <div>
-              <h2 class="app-dialog-account__name">{{ user?.member_name || user?.display_name || user?.username }}</h2>
-              <span class="small muted">{{ roleLabel(user || {}) || '组员' }} · {{ activeGroup?.name || '未选小组' }}</span>
+  <Teleport to="body">
+    <Transition name="ios27-sheet" @after-leave="moreSheetDrag.reset">
+      <div
+        v-if="showMobileMoreMenu"
+        class="cd-dialog-backdrop app-more-backdrop"
+        @click.self="showMobileMoreMenu = false"
+      >
+        <section
+          v-dialog-focus="() => { showMobileMoreMenu = false; }"
+          class="cd-dialog app-more-dialog"
+          :style="moreSheetStyle"
+          aria-label="账户与更多功能"
+        >
+          <div
+            class="ios27-sheet-grabber"
+            aria-hidden="true"
+            @pointerdown="moreSheetDrag.onPointerDown"
+            @pointermove="moreSheetDrag.onPointerMove"
+            @pointerup="moreSheetDrag.onPointerEnd"
+            @pointercancel="moreSheetDrag.onPointerEnd"
+          ></div>
+          <header
+            class="cd-dialog-head"
+            @pointerdown="moreSheetDrag.onPointerDown"
+            @pointermove="moreSheetDrag.onPointerMove"
+            @pointerup="moreSheetDrag.onPointerEnd"
+            @pointercancel="moreSheetDrag.onPointerEnd"
+          >
+            <div class="inline app-dialog-account">
+              <div class="avatar">{{ (user?.member_name || user?.display_name || user?.username || '?').slice(0, 1) }}</div>
+              <div>
+                <h2 class="app-dialog-account__name">{{ user?.member_name || user?.display_name || user?.username }}</h2>
+                <span class="small muted">{{ roleLabel(user || {}) || '组员' }} · {{ activeGroup?.name || '未选小组' }}</span>
+              </div>
             </div>
+            <button class="cd-dialog-close" type="button" aria-label="关闭更多菜单" @click="showMobileMoreMenu = false">
+              <X :size="20" />
+            </button>
+          </header>
+          <div class="cd-dialog-body app-more-dialog__body">
+            <button
+              class="app-more-dialog__action"
+              type="button"
+              @click="setTab('guide'); showMobileMoreMenu = false;"
+            >
+              <BookOpen :size="18" class="app-more-dialog__icon" />
+              <span>使用文档</span>
+            </button>
+            <button
+              class="app-more-dialog__action"
+              type="button"
+              @click="setTab('feedback'); showMobileMoreMenu = false;"
+            >
+              <MessageSquareText :size="18" class="app-more-dialog__icon" />
+              <span>建议与反馈<UnreadDot v-if="feedbackUnread.hasUnread" /></span>
+            </button>
+            <button
+              class="app-more-dialog__action"
+              type="button"
+              @click="setTab('settings'); showMobileMoreMenu = false;"
+            >
+              <User :size="18" class="app-more-dialog__icon" />
+              <span>个人设置</span>
+            </button>
+            <button v-if="currentGroupID && defaultGroupID !== currentGroupID" class="app-more-dialog__action" type="button" @click="setDefaultGroupAction(currentGroupID)">
+              将当前小组设为默认
+            </button>
+            <button
+              v-if="groups.length > 1"
+              class="app-more-dialog__action"
+              type="button"
+              @click="showGroupPicker = true; showMobileMoreMenu = false;"
+            >
+              <Users :size="18" class="app-more-dialog__icon" />
+              <span>切换小组 (当前: {{ activeGroup?.name }})</span>
+            </button>
+
+            <button
+              class="app-more-dialog__action"
+              type="button"
+              @click="downloadManager.openPanel(); showMobileMoreMenu = false;"
+            >
+              <Download :size="18" class="app-more-dialog__icon" />
+              <span>下载中心</span>
+              <span v-if="downloadManager.unfinishedCount" class="pill app-more-dialog__count">
+                {{ downloadManager.unfinishedCount }}
+              </span>
+            </button>
+
+            <button
+              class="danger app-more-dialog__action app-more-dialog__danger"
+              type="button"
+              @click="logout(); showMobileMoreMenu = false;"
+            >
+              <LogOut :size="18" />
+              <span>退出登录</span>
+            </button>
           </div>
-          <button class="cd-dialog-close" type="button" aria-label="关闭更多菜单" @click="showMobileMoreMenu = false">
-            <X :size="20" />
-          </button>
-        </header>
-        <div class="cd-dialog-body app-more-dialog__body">
-          <button
-            class="app-more-dialog__action"
-            type="button"
-            @click="setTab('guide'); showMobileMoreMenu = false;"
-          >
-            <BookOpen :size="18" class="app-more-dialog__icon" />
-            <span>使用文档</span>
-          </button>
-          <button
-            class="app-more-dialog__action"
-            type="button"
-            @click="setTab('feedback'); showMobileMoreMenu = false;"
-          >
-            <MessageSquareText :size="18" class="app-more-dialog__icon" />
-            <span>建议与反馈<UnreadDot v-if="feedbackUnread.hasUnread" /></span>
-          </button>
-          <button
-            class="app-more-dialog__action"
-            type="button"
-            @click="setTab('settings'); showMobileMoreMenu = false;"
-          >
-            <User :size="18" class="app-more-dialog__icon" />
-            <span>个人设置</span>
-          </button>
-          <button v-if="currentGroupID && defaultGroupID !== currentGroupID" class="app-more-dialog__action" type="button" @click="setDefaultGroupAction(currentGroupID)">
-            将当前小组设为默认
-          </button>
-          <button
-            v-if="groups.length > 1"
-            class="app-more-dialog__action"
-            type="button"
-            @click="showGroupPicker = true; showMobileMoreMenu = false;"
-          >
-            <Users :size="18" class="app-more-dialog__icon" />
-            <span>切换小组 (当前: {{ activeGroup?.name }})</span>
-          </button>
-
-          <button
-            class="app-more-dialog__action"
-            type="button"
-            @click="downloadManager.openPanel(); showMobileMoreMenu = false;"
-          >
-            <Download :size="18" class="app-more-dialog__icon" />
-            <span>下载中心</span>
-            <span v-if="downloadManager.unfinishedCount" class="pill app-more-dialog__count">
-              {{ downloadManager.unfinishedCount }}
-            </span>
-          </button>
-
-          <button
-            class="danger app-more-dialog__action app-more-dialog__danger"
-            type="button"
-            @click="logout(); showMobileMoreMenu = false;"
-          >
-            <LogOut :size="18" />
-            <span>退出登录</span>
-          </button>
-        </div>
-        <footer class="cd-dialog-foot">
-          <button class="app-dialog-full-button" type="button" @click="showMobileMoreMenu = false">
-            关闭
-          </button>
-        </footer>
-      </section>
-    </div>
-  </Transition>
+          <footer class="cd-dialog-foot">
+            <button class="app-dialog-full-button" type="button" @click="showMobileMoreMenu = false">
+              关闭
+            </button>
+          </footer>
+        </section>
+      </div>
+    </Transition>
+  </Teleport>
 
   <DateCalendarDialog
     :open="Boolean(calendar)"

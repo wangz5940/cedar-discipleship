@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Check, Search, X } from '@lucide/vue';
+import { useSheetDrag } from '../../ui/useSheetDrag';
 
 const open = ref(false);
 const title = ref('请选择');
@@ -12,12 +13,13 @@ const isMobile = ref(false);
 const popoverStyle = ref({});
 const panelRef = ref(null);
 const searchInputRef = ref(null);
-const sheetDragY = ref(0);
-const isSheetDragging = ref(false);
 
 let activeSelect = null;
-let sheetDragPointerId = null;
-let sheetDragStartY = 0;
+
+const sheetDrag = useSheetDrag({
+  enabled: () => isMobile.value,
+  onDismiss: () => closeMenu(true),
+});
 
 const showSearch = computed(() => {
   let optionCount = 0;
@@ -158,6 +160,7 @@ function openForSelect(selectEl) {
   selectedValue.value = selectEl.value;
   items.value = readSelectItems(selectEl);
   searchQuery.value = '';
+  sheetDrag.reset();
   popoverStyle.value = computePopoverPosition(selectEl);
   open.value = true;
 
@@ -182,49 +185,14 @@ function closeMenu(restoreFocus = false) {
   open.value = false;
   activeSelect = null;
   searchQuery.value = '';
-  sheetDragY.value = 0;
-  isSheetDragging.value = false;
-  sheetDragPointerId = null;
   if (restoreFocus && target && typeof target.focus === 'function') {
     target.focus();
   }
 }
 
-function onSheetDragStart(event) {
-  if (!isMobile.value) return;
-  if (event.button !== undefined && event.button !== 0) return;
-  if (event.target && typeof event.target.closest === 'function' && event.target.closest('button')) return;
-  sheetDragPointerId = event.pointerId;
-  sheetDragStartY = event.clientY || 0;
-  isSheetDragging.value = true;
-  sheetDragY.value = 0;
-  event.currentTarget?.setPointerCapture?.(event.pointerId);
-}
-
-function onSheetDragMove(event) {
-  if (!isSheetDragging.value || event.pointerId !== sheetDragPointerId) return;
-  const deltaY = Math.max(0, (event.clientY || 0) - sheetDragStartY);
-  sheetDragY.value = deltaY;
-}
-
-function onSheetDragEnd(event) {
-  if (!isSheetDragging.value || event.pointerId !== sheetDragPointerId) return;
-  const shouldClose = sheetDragY.value > 64;
-  isSheetDragging.value = false;
-  sheetDragPointerId = null;
-  sheetDragY.value = 0;
-  if (shouldClose) {
-    closeMenu(true);
-  }
-}
-
 const mobileSheetStyle = computed(() => {
   if (!isMobile.value) return popoverStyle.value;
-  if (sheetDragY.value <= 0) return {};
-  return {
-    transform: `translate3d(0, ${Math.round(sheetDragY.value)}px, 0)`,
-    transition: isSheetDragging.value ? 'none' : undefined,
-  };
+  return sheetDrag.sheetStyle.value;
 });
 
 function chooseOption(entry) {
@@ -331,7 +299,7 @@ defineExpose({ openForSelect, closeMenu, chooseOption, open, filteredItems });
 
 <template>
   <Teleport to="body">
-    <Transition name="ios27-select-fade">
+    <Transition name="ios27-select-fade" @after-leave="sheetDrag.reset">
       <div
         v-if="open"
         class="ios27-select-backdrop"
@@ -350,19 +318,19 @@ defineExpose({ openForSelect, closeMenu, chooseOption, open, filteredItems });
             v-if="isMobile"
             class="ios27-select-grabber"
             aria-hidden="true"
-            @pointerdown="onSheetDragStart"
-            @pointermove="onSheetDragMove"
-            @pointerup="onSheetDragEnd"
-            @pointercancel="onSheetDragEnd"
+            @pointerdown="sheetDrag.onPointerDown"
+            @pointermove="sheetDrag.onPointerMove"
+            @pointerup="sheetDrag.onPointerEnd"
+            @pointercancel="sheetDrag.onPointerEnd"
           ></div>
 
           <header
             v-if="isMobile || showSearch"
             class="ios27-select-header"
-            @pointerdown="onSheetDragStart"
-            @pointermove="onSheetDragMove"
-            @pointerup="onSheetDragEnd"
-            @pointercancel="onSheetDragEnd"
+            @pointerdown="sheetDrag.onPointerDown"
+            @pointermove="sheetDrag.onPointerMove"
+            @pointerup="sheetDrag.onPointerEnd"
+            @pointercancel="sheetDrag.onPointerEnd"
           >
             <strong v-if="isMobile" class="ios27-select-title">{{ title }}</strong>
             <button

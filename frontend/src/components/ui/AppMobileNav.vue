@@ -35,7 +35,8 @@ const currentWidth = ref(64);
 const targetX = ref(0);
 const targetWidth = ref(64);
 const velocityX = ref(0);
-const isDragging = ref(false);
+const isScrubbing = ref(false);
+const scrubSlotIndex = ref(-1);
 const lensReady = ref(false);
 
 let rafId = null;
@@ -43,8 +44,11 @@ let lastTs = 0;
 let resizeObserver = null;
 let activePointerId = null;
 let didScrub = false;
+let suppressClick = false;
 let pointerStartX = 0;
 let pointerStartY = 0;
+let minLensX = 0;
+let maxLensX = 0;
 
 function setButtonRef(el, idx) {
   if (el) {
@@ -60,6 +64,10 @@ const activeSlotIndex = computed(() => {
   return visibleItems.value.length;
 });
 
+const highlightedSlotIndex = computed(() => (
+  isScrubbing.value && scrubSlotIndex.value >= 0 ? scrubSlotIndex.value : activeSlotIndex.value
+));
+
 function prefersReducedMotion() {
   return typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -71,6 +79,7 @@ function measureTabs(snap = false) {
   const nav = navRef.value;
   if (!nav || typeof nav.getBoundingClientRect !== 'function') return;
   const navRect = nav.getBoundingClientRect();
+  if (navRect.width <= 0) return;
   const totalSlots = visibleItems.value.length + 1;
   const rects = [];
   for (let i = 0; i < totalSlots; i += 1) {
@@ -85,10 +94,14 @@ function measureTabs(snap = false) {
   }
   tabRects.value = rects;
 
+  const firstRect = rects[0];
+  const lastRect = rects[rects.length - 1];
   const activeIdx = Math.min(rects.length - 1, Math.max(0, activeSlotIndex.value));
   const activeRect = rects[activeIdx];
-  if (!activeRect) return;
+  if (!activeRect || !firstRect || !lastRect) return;
 
+  minLensX = firstRect.left;
+  maxLensX = Math.max(minLensX, lastRect.left + lastRect.width - activeRect.width);
   targetX.value = activeRect.left;
   targetWidth.value = activeRect.width;
   if (snap || !lensReady.value || prefersReducedMotion()) {
@@ -120,20 +133,22 @@ function stepSpring(ts) {
     return;
   }
 
-  const stiffness = isDragging.value ? 520 : 380;
-  const damping = isDragging.value ? 34 : 28;
+  // Critically damped iOS-style spring: snappy settle (~230ms), no rubbery wobble.
+  const stiffness = isScrubbing.value ? 620 : 460;
+  const damping = isScrubbing.value ? 46 : 38;
   const force = (targetX.value - currentX.value) * stiffness;
   const accel = force - velocityX.value * damping;
   velocityX.value += accel * dt;
-  currentX.value += velocityX.value * dt;
-  currentWidth.value += (targetWidth.value - currentWidth.value) * Math.min(1, dt * 18);
+  const nextX = currentX.value + velocityX.value * dt;
+  currentX.value = maxLensX > minLensX ? Math.max(minLensX, Math.min(maxLensX, nextX)) : nextX;
+  currentWidth.value += (targetWidth.value - currentWidth.value) * Math.min(1, dt * 22);
 
   const settled =
     Math.abs(targetX.value - currentX.value) < 0.15 &&
-    Math.abs(velocityX.value) < 1.2 &&
+    Math.abs(velocityX.value) < 1.0 &&
     Math.abs(targetWidth.value - currentWidth.value) < 0.2;
 
-  if (settled && !isDragging.value) {
+  if (settled && !isScrubbing.value) {
     currentX.value = targetX.value;
     currentWidth.value = targetWidth.value;
     velocityX.value = 0;
@@ -146,11 +161,12 @@ function stepSpring(ts) {
 
 const lensStyle = computed(() => {
   const speed = Math.abs(velocityX.value);
-  const stretchX = isDragging.value
-    ? 1.04 + Math.min(0.14, speed * 0.00018)
-    : 1 + Math.min(0.2, speed * 0.00024);
+  // Subtle optical glass stretch bounded strictly so the lens never clips outside the capsule.
+  const stretchX = isScrubbing.value
+    ? 1.02 + Math.min(0.04, speed * 0.00004)
+    : 1 + Math.min(0.05, speed * 0.00005);
   const squashY = 1 / Math.sqrt(stretchX);
-  const liftScale = isDragging.value ? 1.07 : 1;
+  const liftScale = isScrubbing.value ? 1.03 : 1;
 
   return {
     width: `${Math.max(44, currentWidth.value)}px`,
@@ -179,62 +195,87 @@ function findSlotAtClientX(clientX) {
 
 function handlePointerDown(event) {
   if (event.button !== undefined && event.button !== 0) return;
+  if (event.isPrimary === false) return;
   const nav = navRef.value;
   if (!nav) return;
+  suppressClick = false;
   activePointerId = event.pointerId;
   didScrub = false;
+  scrubSlotIndex.value = -1;
   pointerStartX = event.clientX || 0;
   pointerStartY = event.clientY || 0;
-  isDragging.value = true;
-  measureTabs(false);
+  if (!tabRects.value.length) {
+    measureTabs(true);
+  }
 }
 
 function handlePointerMove(event) {
-  if (!isDragging.value || event.pointerId !== activePointerId) return;
+  if (activePointerId === null || event.pointerId !== activePointerId) return;
   const nav = navRef.value;
   if (!nav || !tabRects.value.length) return;
   const dx = Math.abs((event.clientX || 0) - pointerStartX);
   const dy = Math.abs((event.clientY || 0) - pointerStartY);
-  if (!didScrub && (dx <= 6 || dx <= dy)) return;
-  if (!didScrub) nav.setPointerCapture?.(event.pointerId);
-  didScrub = true;
+  if (!didScrub) {
+    if (dx <= 8 || dx <= dy) return;
+    didScrub = true;
+    isScrubbing.value = true;
+    suppressClick = true;
+    nav.setPointerCapture?.(event.pointerId);
+  }
 
   const navRect = nav.getBoundingClientRect();
   const first = tabRects.value[0];
   const last = tabRects.value[tabRects.value.length - 1];
-  const minX = first.left;
-  const maxX = last.left + last.width - targetWidth.value;
-
-  const pointerRelX = event.clientX - navRect.left - targetWidth.value / 2;
-  targetX.value = Math.max(minX, Math.min(maxX, pointerRelX));
-
   const idx = findSlotAtClientX(event.clientX);
-  if (idx >= 0 && idx < visibleItems.value.length) {
-    const targetItem = visibleItems.value[idx];
-    if (targetItem && targetItem[0] !== props.tab) {
-      emit('navigate', targetItem[0]);
-    }
+  const slotRect = idx >= 0 ? tabRects.value[idx] : null;
+  if (slotRect) {
+    targetWidth.value = slotRect.width;
+    scrubSlotIndex.value = idx;
   }
+
+  minLensX = first.left;
+  maxLensX = Math.max(minLensX, last.left + last.width - targetWidth.value);
+  const pointerRelX = event.clientX - navRect.left - targetWidth.value / 2;
+  targetX.value = Math.max(minLensX, Math.min(maxLensX, pointerRelX));
   startSpring();
 }
 
 function handlePointerEnd(event) {
-  if (!isDragging.value || event.pointerId !== activePointerId) return;
+  if (activePointerId === null || event.pointerId !== activePointerId) return;
+  const nav = navRef.value;
   const wasScrubbing = didScrub;
-  isDragging.value = false;
+  const cancelled = event.type === 'pointercancel';
+  const finalSlot = scrubSlotIndex.value >= 0 ? scrubSlotIndex.value : findSlotAtClientX(event.clientX || pointerStartX);
+
   activePointerId = null;
   didScrub = false;
+  isScrubbing.value = false;
+  scrubSlotIndex.value = -1;
 
-  if (wasScrubbing) {
-    const idx = findSlotAtClientX(event.clientX);
-    if (idx === visibleItems.value.length) {
-      emit('more');
-    } else if (idx >= 0 && idx < visibleItems.value.length) {
-      const targetItem = visibleItems.value[idx];
-      if (targetItem) emit('navigate', targetItem[0]);
-    }
+  if (nav?.hasPointerCapture?.(event.pointerId)) {
+    nav.releasePointerCapture(event.pointerId);
   }
-  nextTick(() => measureTabs(false));
+
+  if (wasScrubbing && !cancelled) {
+    if (finalSlot === visibleItems.value.length) {
+      emit('more');
+    } else if (finalSlot >= 0 && finalSlot < visibleItems.value.length) {
+      const targetItem = visibleItems.value[finalSlot];
+      if (targetItem && targetItem[0] !== props.tab) {
+        emit('navigate', targetItem[0]);
+      }
+    }
+    nextTick(() => measureTabs(false));
+  } else if (wasScrubbing) {
+    nextTick(() => measureTabs(false));
+  }
+}
+
+function handleClickCapture(event) {
+  if (!suppressClick) return;
+  suppressClick = false;
+  event.preventDefault();
+  event.stopPropagation();
 }
 
 function onWindowResize() {
@@ -244,7 +285,7 @@ function onWindowResize() {
 watch(
   [activeSlotIndex, () => visibleItems.value.length],
   () => {
-    if (!isDragging.value) {
+    if (!isScrubbing.value) {
       nextTick(() => measureTabs(false));
     }
   }
@@ -277,17 +318,18 @@ onBeforeUnmount(() => {
   <nav
     ref="navRef"
     class="mobilebar app-mobile-nav ios27-mobile-tabbar"
-    :class="{ 'is-scrubbing': isDragging }"
+    :class="{ 'is-scrubbing': isScrubbing }"
     :style="{ '--mobile-nav-count': visibleItems.length + 1 }"
     aria-label="手机主导航"
     @pointerdown="handlePointerDown"
     @pointermove="handlePointerMove"
     @pointerup="handlePointerEnd"
     @pointercancel="handlePointerEnd"
+    @click.capture="handleClickCapture"
   >
     <div
       class="ios27-tabbar-lens"
-      :class="{ 'is-scrubbing': isDragging, 'is-ready': lensReady }"
+      :class="{ 'is-scrubbing': isScrubbing, 'is-ready': lensReady }"
       :style="lensStyle"
       aria-hidden="true"
     >
@@ -298,7 +340,9 @@ onBeforeUnmount(() => {
       v-for="(item, index) in visibleItems"
       :key="item[0]"
       :ref="(el) => setButtonRef(el, index)"
-      :class="{ active: (tab === item[0] || (item[0] === 'courses' && tab === 'resources')) }"
+      :class="{
+        active: highlightedSlotIndex === index,
+      }"
       :aria-current="(tab === item[0] || (item[0] === 'courses' && tab === 'resources')) ? 'page' : undefined"
       :aria-label="item[0] === 'admin' ? '管理工作台' : item[1]"
       type="button"
@@ -307,19 +351,19 @@ onBeforeUnmount(() => {
       <component
         :is="item[2]"
         :size="22"
-        :stroke-width="(tab === item[0] || (item[0] === 'courses' && tab === 'resources')) ? 2.35 : 2.1"
+        :stroke-width="highlightedSlotIndex === index ? 2.35 : 2.1"
       />
       <span>{{ item[1] }}</span>
     </button>
     <button
       :ref="(el) => setButtonRef(el, visibleItems.length)"
-      :class="{ active: moreOpen }"
+      :class="{ active: highlightedSlotIndex === visibleItems.length }"
       type="button"
       aria-haspopup="dialog"
       :aria-expanded="moreOpen"
       @click="$emit('more')"
     >
-      <MoreHorizontal :size="22" :stroke-width="moreOpen ? 2.35 : 2.1" />
+      <MoreHorizontal :size="22" :stroke-width="highlightedSlotIndex === visibleItems.length ? 2.35 : 2.1" />
       <span>更多<UnreadDot v-if="feedbackUnread" /></span>
     </button>
   </nav>

@@ -1,5 +1,7 @@
 <script setup>
+import { computed, watch } from 'vue';
 import { vDialogFocus } from '../../ui/dialogFocus';
+import { useSheetDrag } from '../../ui/useSheetDrag';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -26,15 +28,39 @@ function close(reason) {
   if (!props.dismissible) return;
   emit('close', reason);
 }
+
+const isMobileSheetPanel = computed(() => {
+  if (props.variant !== 'modal') return false;
+  const cls = Array.isArray(props.panelClass)
+    ? props.panelClass.join(' ')
+    : typeof props.panelClass === 'string'
+      ? props.panelClass
+      : Object.keys(props.panelClass || {}).filter((k) => props.panelClass[k]).join(' ');
+  return cls.includes('date-calendar') || cls.includes('group-switcher-dialog');
+});
+
+function isMobileViewport() {
+  return typeof window !== 'undefined' && window.innerWidth < 768;
+}
+
+const sheetDrag = useSheetDrag({
+  enabled: () => props.dismissible && isMobileSheetPanel.value && isMobileViewport(),
+  onDismiss: () => close('drag'),
+});
+const sheetStyle = sheetDrag.sheetStyle;
+
+watch(() => props.open, (isOpen) => {
+  if (isOpen) sheetDrag.reset();
+});
 </script>
 
 <template>
   <Teleport to="body">
-    <Transition name="app-overlay">
+    <Transition name="app-overlay" @after-leave="sheetDrag.reset">
       <div
         v-if="open"
         class="app-overlay"
-        :class="`app-overlay--${variant}`"
+        :class="[`app-overlay--${variant}`, { 'app-overlay--mobile-sheet': isMobileSheetPanel }]"
         @pointerdown.self="close('backdrop')"
       >
         <section
@@ -42,15 +68,29 @@ function close(reason) {
           :id="panelId || undefined"
           class="app-overlay__panel"
           :class="panelClass"
+          :style="sheetStyle"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId || undefined"
           :aria-label="titleId ? undefined : (ariaLabel || title || '对话窗口')"
         >
+          <div
+            v-if="isMobileSheetPanel"
+            class="ios27-sheet-grabber"
+            aria-hidden="true"
+            @pointerdown="sheetDrag.onPointerDown"
+            @pointermove="sheetDrag.onPointerMove"
+            @pointerup="sheetDrag.onPointerEnd"
+            @pointercancel="sheetDrag.onPointerEnd"
+          ></div>
           <header
             v-if="$slots.header || title"
             class="app-overlay__header"
             :class="[$slots.header ? 'app-overlay__header--custom' : 'app-overlay__header--title', headerClass]"
+            @pointerdown="sheetDrag.onPointerDown"
+            @pointermove="sheetDrag.onPointerMove"
+            @pointerup="sheetDrag.onPointerEnd"
+            @pointercancel="sheetDrag.onPointerEnd"
           >
             <slot name="header" :close="close">
               <h2 :id="titleId || undefined">{{ title }}</h2>
@@ -113,6 +153,8 @@ function close(reason) {
   background: var(--cd-surface);
   box-shadow: var(--cd-shadow-dialog);
   outline: none;
+  transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
 }
 
 .app-overlay--modal .app-overlay__panel {
@@ -192,14 +234,20 @@ function close(reason) {
   line-height: 1;
 }
 
-.app-overlay-enter-active,
-.app-overlay-leave-active {
-  transition: opacity 160ms ease;
+.app-overlay-enter-active {
+  transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.app-overlay-enter-active .app-overlay__panel,
+.app-overlay-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.app-overlay-enter-active .app-overlay__panel {
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .app-overlay-leave-active .app-overlay__panel {
-  transition: transform 180ms ease, opacity 160ms ease;
+  transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease;
 }
 
 .app-overlay-enter-from,
@@ -207,9 +255,30 @@ function close(reason) {
   opacity: 0;
 }
 
+.app-overlay--modal.app-overlay-enter-from .app-overlay__panel {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.95);
+}
+
+.app-overlay--modal.app-overlay-leave-to .app-overlay__panel {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.97);
+}
+
+.app-overlay--viewer.app-overlay-enter-from .app-overlay__panel {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+}
+
+.app-overlay--viewer.app-overlay-leave-to .app-overlay__panel {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.98);
+}
+
 .app-overlay--drawer.app-overlay-enter-from .app-overlay__panel,
 .app-overlay--drawer.app-overlay-leave-to .app-overlay__panel {
-  transform: translateX(100%);
+  opacity: 1;
+  transform: translate3d(100%, 0, 0);
 }
 
 @media (max-width: 767px) {
@@ -235,6 +304,24 @@ function close(reason) {
     max-height: 100dvh;
     border: 0;
     border-radius: 0;
+  }
+
+  .app-overlay--mobile-sheet.app-overlay-enter-active .app-overlay__panel,
+  .app-overlay--viewer.app-overlay-enter-active .app-overlay__panel {
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .app-overlay--mobile-sheet.app-overlay-leave-active .app-overlay__panel,
+  .app-overlay--viewer.app-overlay-leave-active .app-overlay__panel {
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .app-overlay--mobile-sheet.app-overlay-enter-from .app-overlay__panel,
+  .app-overlay--mobile-sheet.app-overlay-leave-to .app-overlay__panel,
+  .app-overlay--viewer.app-overlay-enter-from .app-overlay__panel,
+  .app-overlay--viewer.app-overlay-leave-to .app-overlay__panel {
+    opacity: 1;
+    transform: translate3d(0, 100%, 0);
   }
 
   .app-overlay__header {
