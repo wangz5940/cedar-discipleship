@@ -6,6 +6,7 @@ import DownloadCenter from './components/DownloadCenter.vue';
 import SiteDialog from './components/SiteDialog.vue';
 import AppStatus from './components/ui/AppStatus.vue';
 import AppToast from './components/ui/AppToast.vue';
+import Ios27SelectMenu from './components/ui/Ios27SelectMenu.vue';
 import { useAppShellStore } from './stores/appShell';
 import { useAppStateStore } from './stores/appState';
 import { useContentViewerStore } from './stores/contentViewer';
@@ -114,6 +115,7 @@ onBeforeUnmount(() => {
       </template>
     </template>
     <SiteDialog />
+    <Ios27SelectMenu />
     <AppToast :message="appState.toast" />
   </main>
 </template>

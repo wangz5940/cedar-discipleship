@@ -206,7 +206,11 @@ async function exportStatsChart() {
               class="task"
               :class="taskIsCompleted(task) ? 'is-completed' : 'is-pending'"
             >
-              <header class="task__header">
+              <header
+                class="task__header"
+                :class="{ 'is-interactive-header': !isFuture && visibleTaskContentLinks(task).length === 1 }"
+                @click="!isFuture && visibleTaskContentLinks(task).length === 1 && openTaskContent(task)"
+              >
                 <div
                   class="tile"
                   :class="{

@@ -9,6 +9,14 @@ import {
   toast as showToast,
 } from '../legacy-app';
 import { normalizeMobileViewMode } from '../runtime/personalSettings';
+import {
+  APPEARANCE_MODES,
+  TRANSPARENCY_PRESETS,
+  appearanceMode,
+  glassTransparency,
+  setAppearanceMode,
+  setGlassTransparency,
+} from '../runtime/ios27Theme';
 
 import LearningConfigSection from './ui/LearningConfigSection.vue';
 import PersonalDailyBooks from './PersonalDailyBooks.vue';
@@ -23,6 +31,9 @@ const currentPassword = ref('');
 const newPassword = ref('');
 const confirmPassword = ref('');
 const changingPassword = ref(false);
+const reducedTransparencyActive = typeof window !== 'undefined'
+  && typeof window.matchMedia === 'function'
+  && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
 
 watch([user, currentGroupID], () => {
   memberName.value = user.value?.member_name || user.value?.display_name || '';
@@ -127,6 +138,60 @@ async function changePassword() {
             <Layers3 :size="22" />
             <span>垂直堆叠卡片轮播</span>
           </button>
+        </div>
+      </LearningConfigSection>
+
+      <LearningConfigSection title="界面外观与流体玻璃" :storage-key="`personal-settings:${user?.id}:${currentGroupID}:ios27-glass`" default-open>
+        <div class="ios27-personal-glass">
+          <div class="ios27-personal-glass__row">
+            <span class="admin-field-label">外观主题</span>
+            <div class="ios27-segmented" role="radiogroup" aria-label="外观主题">
+              <button
+                v-for="mode in APPEARANCE_MODES"
+                :key="mode.id"
+                type="button"
+                role="radio"
+                :aria-checked="appearanceMode === mode.id"
+                class="ios27-segmented__btn"
+                :class="{ 'is-active': appearanceMode === mode.id }"
+                @click="setAppearanceMode(mode.id)"
+              >
+                {{ mode.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="ios27-personal-glass__row">
+            <div class="ios27-personal-glass__head">
+              <span class="admin-field-label">Liquid Glass 透明度</span>
+              <span class="pill">{{ Math.round(glassTransparency * 100) }}%</span>
+            </div>
+            <p v-if="reducedTransparencyActive" class="ios27-personal-glass__a11y-note">
+              系统已开启「降低透明度」，界面已优先使用高对比不透明表面。
+            </p>
+            <input
+              :value="glassTransparency"
+              class="ios27-transparency-slider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              aria-label="Liquid Glass 透明度"
+              @input="setGlassTransparency($event.target.value)"
+            />
+            <div class="ios27-preset-row">
+              <button
+                v-for="preset in TRANSPARENCY_PRESETS"
+                :key="preset.id"
+                type="button"
+                class="ios27-preset-chip"
+                :class="{ 'is-active': Math.abs(glassTransparency - preset.value) < 0.03 }"
+                @click="setGlassTransparency(preset.value)"
+              >
+                {{ preset.label }}
+              </button>
+            </div>
+          </div>
         </div>
       </LearningConfigSection>
 

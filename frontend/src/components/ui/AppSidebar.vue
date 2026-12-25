@@ -44,7 +44,9 @@ function navIcon(id) {
         type="button"
         @click="$emit('navigate', item[0])"
       >
-        <component :is="navIcon(item[0])" :size="20" stroke-width="1.8" />
+        <span class="ios27-sidebar-glyph" :data-nav="item[0]" aria-hidden="true">
+          <component :is="navIcon(item[0])" :size="18" stroke-width="1.9" />
+        </span>
         <span>{{ item[1] }}<UnreadDot v-if="item[0] === 'feedback' && feedbackUnread" /></span>
       </button>
 
@@ -57,7 +59,9 @@ function navIcon(id) {
           type="button"
           @click="$emit('navigate', 'admin')"
         >
-          <Settings :size="20" stroke-width="1.8" />
+          <span class="ios27-sidebar-glyph" data-nav="admin" aria-hidden="true">
+            <Settings :size="18" stroke-width="1.9" />
+          </span>
           <span>管理工作台<UnreadDot v-if="adminFeedbackUnread" /></span>
         </button>
       </template>
@@ -69,7 +73,9 @@ function navIcon(id) {
         type="button"
         @click="$emit('navigate', 'guide')"
       >
-        <BookOpen :size="20" stroke-width="1.8" />
+        <span class="ios27-sidebar-glyph" data-nav="guide" aria-hidden="true">
+          <BookOpen :size="18" stroke-width="1.9" />
+        </span>
         <span>使用文档</span>
       </button>
     </nav>
