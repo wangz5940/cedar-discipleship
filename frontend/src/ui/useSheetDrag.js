@@ -2,7 +2,12 @@ import { computed, ref } from 'vue';
 
 // Native iOS-style vertical sheet drag gesture with upward rubber-banding,
 // velocity flick dismissal, and seamless release without flashing back to 0.
-export function useSheetDrag({ enabled = () => true, onDismiss, threshold = 88, velocityThreshold = 0.45 } = {}) {
+export function useSheetDrag({
+  enabled = () => true,
+  onDismiss = () => {},
+  threshold = 88,
+  velocityThreshold = 0.45,
+} = {}) {
   const dragY = ref(0);
   const dragging = ref(false);
   const dismissing = ref(false);
