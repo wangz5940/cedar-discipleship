@@ -2,6 +2,11 @@
 
 项目的重要变更均记录在此文件中，并按时间倒序排列。
 
+## 2026-12-25 | 升级 Cedar 为 iOS 风格极简层叠香柏 Logo
+
+- 关联 PR：#161。
+- 变更：将 Cedar 站点与多端图标全面升级为 iOS 风格极简层叠香柏（深雪松绿渐变 + 三层暖象牙白香柏树冠），替换原有 `site-avatar.png` 与 `app-icon-192.svg`，新增 `apple-touch-icon.png`（180×180）与 `app-icon-192.png`（192×192）并同步更新 `site.webmanifest`、`index.html` 与 `frontend/nginx.conf` 图标静态放行规则；同步统一桌面端侧边栏与登录页品牌徽章（`.brandmark`）视觉，业务流程、接口与旧版 Safari 兼容保持不变，无数据库迁移。
+
 ## 2026-12-25 | 修复 iOS 27 应用内动效与手势交互
 
 - 关联 PR：#160。

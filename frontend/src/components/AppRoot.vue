@@ -400,9 +400,7 @@ async function refreshResources() {
       <div class="cd-login-hero app-login-hero">
         <div class="brand">
           <div class="brandmark">
-            <svg viewBox="0 0 24 24" width="24" height="24">
-              <path d="M12 2 5 10h4l-6 7h8v5h2v-5h8l-6-7h4Z" fill="currentColor"/>
-            </svg>
+            <img src="/site-avatar.png" alt="" />
           </div>
           <div class="brandcopy">
             <b>门训</b>
