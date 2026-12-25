@@ -75,9 +75,63 @@ watch(() => [viewer.value?.type, viewer.value?.url, viewer.value?.html], () => {
   nextTick(() => {
     if (readerMain.value) readerMain.value.scrollTop = 0;
     if (relatedMenu.value) relatedMenu.value.open = false;
+    applySavedVerseHighlights();
     updateReaderProgress();
   });
 }, { immediate: true });
+
+function verseHighlightStorageKey() {
+  const id = viewer.value?.url || viewer.value?.title || '';
+  return id ? `agp_verse_hl_v1:${id}` : '';
+}
+
+function loadSavedVerseHighlights() {
+  const key = verseHighlightStorageKey();
+  if (!key || typeof localStorage === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveVerseHighlights(indices) {
+  const key = verseHighlightStorageKey();
+  if (!key || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(key, JSON.stringify(indices));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function applySavedVerseHighlights() {
+  if (!readerMain.value || !viewer.value?.scripture) return;
+  const verses = readerMain.value.querySelectorAll('.bible-verse');
+  const saved = new Set(loadSavedVerseHighlights());
+  for (let i = 0; i < verses.length; i += 1) {
+    verses[i].classList.toggle('is-verse-highlighted', saved.has(i));
+  }
+}
+
+function handleMarkdownClick(event) {
+  if (!viewer.value?.scripture || !readerMain.value) return;
+  const target = event.target;
+  const verseEl = target && typeof target.closest === 'function' ? target.closest('.bible-verse') : null;
+  if (!verseEl) return;
+  const verses = readerMain.value.querySelectorAll('.bible-verse');
+  const nextIndices = [];
+  for (let i = 0; i < verses.length; i += 1) {
+    if (verses[i] === verseEl) {
+      verses[i].classList.toggle('is-verse-highlighted');
+    }
+    if (verses[i].classList.contains('is-verse-highlighted')) {
+      nextIndices.push(i);
+    }
+  }
+  saveVerseHighlights(nextIndices);
+}
 
 function clampNumber(value, minimum, maximum, fallback) {
   const number = Number(value);
@@ -288,6 +342,28 @@ function openAdjacentItem(item) {
               <span class="pill">{{ activeSection.label }}</span>
               <span class="muted">第 {{ activeIndex + 1 }} / {{ activeSectionItems.length }} 份</span>
             </div>
+            <div
+              v-if="activeSection && activeSectionItems.length > 1 && activeSectionItems.length <= 6"
+              class="ios27-viewer-segmented"
+              role="tablist"
+              aria-label="切换关联学习材料"
+            >
+              <button
+                v-for="item in activeSectionItems"
+                :key="`${item.type}:${item.url || item.title}`"
+                type="button"
+                role="tab"
+                class="ios27-viewer-segmented__btn"
+                :class="{ 'is-active': sameViewerItem(item, viewer) }"
+                :aria-selected="sameViewerItem(item, viewer)"
+                @click="!sameViewerItem(item, viewer) && openItem(item)"
+              >
+                {{ item.title || item.label || '材料' }}
+              </button>
+            </div>
+            <span v-if="viewer.type === 'markdown' && viewer.scripture" class="ios27-scripture-hint">
+              轻点经文可划线标记
+            </span>
             <button
               v-if="viewer.type === 'markdown'"
               class="quiet reader-settings-toggle"
@@ -295,12 +371,24 @@ function openAdjacentItem(item) {
               :aria-expanded="readerSettingsOpen"
               @click="readerSettingsOpen = !readerSettingsOpen"
             >
-              {{ readerSettingsOpen ? '收起设置' : '字号与行距' }}
+              {{ readerSettingsOpen ? '收起设置' : 'Aa 排版' }}
             </button>
             <span v-if="viewer.type === 'markdown'" class="reader-progress-label">
               已阅读 {{ readerProgress }}%
             </span>
             <div v-if="viewer.type === 'markdown'" class="reader-controls" :class="{ expanded: readerSettingsOpen }" aria-label="阅读显示设置">
+              <div class="ios27-reader-presets" role="group" aria-label="快捷字号">
+                <button
+                  v-for="preset in [{ label: '紧凑', size: 17 }, { label: '标准', size: 19 }, { label: '舒适', size: 22 }]"
+                  :key="preset.size"
+                  type="button"
+                  class="ios27-reader-preset-btn"
+                  :class="{ 'is-active': readerFontSize === preset.size }"
+                  @click="readerFontSize = preset.size"
+                >
+                  {{ preset.label }}
+                </button>
+              </div>
               <label>
                 <span>字号 {{ readerFontSize }}</span>
                 <input v-model.number="readerFontSize" type="range" min="16" max="32" step="1" />
@@ -320,6 +408,7 @@ function openAdjacentItem(item) {
             class="viewer-markdown"
             :class="{ 'viewer-scripture': viewer.scripture }"
             :style="readerStyle"
+            @click="handleMarkdownClick"
             v-html="viewer.html"
           ></div>
           <div v-else-if="viewer.type === 'image'" class="viewer-image-wrap">

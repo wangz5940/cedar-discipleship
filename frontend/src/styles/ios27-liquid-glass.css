@@ -1,0 +1,1588 @@
+/* ==========================================================================
+   Cedar Discipleship — iOS 27 Liquid Glass Design System (HIG + Kit 27.0.2)
+   Preserves Cedar's semantic palette (#23416A deep blue, #F2F4F8 canvas,
+   champagne gold #E6D3AB on checkin, calm green #285D4D) while strictly
+   enforcing iOS 27 rules:
+     1. Liquid Glass ONLY on floating navigation & overlay chrome (no content
+        glass, zero nested backdrop-filter / glass-on-glass).
+     2. Optical rim ring (#dbdbdb light / #a6a6a6 dark, 0.5px) + dual dark
+        inner shadows + scale-driven transparency/blur.
+     3. Kit 27.0.2 metrics: 54pt nav/toolbar, 62pt TabBar capsule (54pt hit),
+        34px alert/menu radius, 38px sheet/popover radius, 58x4px grabber @ top 5px.
+     4. Minimum 44x44pt touch targets, >=16px mobile inputs, >=3:1 focus rings.
+     5. Accessibility overrides: Reduce Transparency (100% opaque fallback),
+        Increase Contrast (icLight/icDark), and Reduce Motion (0.2s cross-fade).
+   ========================================================================== */
+
+:root {
+  --ios27-glass-transparency: 0.5;
+  --ios27-glass-opacity-scale: 1;
+  --ios27-glass-blur-scale: 0.9;
+
+  --cedar-ios27-blur-lg: calc(18px * var(--ios27-glass-blur-scale, 0.9));
+  --cedar-ios27-blur-md: calc(15px * var(--ios27-glass-blur-scale, 0.9));
+  --cedar-ios27-blur-sm: calc(9px * var(--ios27-glass-blur-scale, 0.9));
+
+  /* Floating Chrome (Navigation & Overlays ONLY) */
+  --cedar-ios27-chrome-alpha: clamp(0.46, calc(0.70 * var(--ios27-glass-opacity-scale, 1)), 0.96);
+  --cedar-ios27-sidebar-bg: rgba(247, 248, 251, clamp(0.56, calc(0.80 * var(--ios27-glass-opacity-scale, 1)), 0.98));
+  --cedar-ios27-toolbar-bg: rgba(255, 255, 255, clamp(0.62, calc(0.84 * var(--ios27-glass-opacity-scale, 1)), 0.98));
+  --cedar-ios27-tab-capsule-bg: rgba(255, 255, 255, var(--cedar-ios27-chrome-alpha));
+  --cedar-ios27-overlay-bg: rgba(255, 255, 255, clamp(0.72, calc(0.88 * var(--ios27-glass-opacity-scale, 1)), 0.98));
+  --cedar-ios27-tab-lens-bg: rgba(255, 255, 255, 0.94);
+  --cedar-ios27-tab-unselected: #313b44;
+  --cedar-ios27-tab-active: #23416a;
+  --ios27-focus-ring-color: #1e56a0;
+
+  /* Kit 27.0.2 Optical Rim & Dual Inner Shadow */
+  --cedar-ios27-rim: 0 0 0 0.5px var(--ios27-glass-rim, #dbdbdb);
+  --cedar-ios27-inner-rim:
+    inset 0 40px 10px -40px rgba(40, 40, 40, 0.14),
+    inset 0 -40px 10px -40px rgba(40, 40, 40, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* Geometry & Typography */
+  --cd-radius-base: 12px;
+  --cd-radius-card: 24px;
+  --cd-radius-dialog: 34px;
+  --cd-radius-sheet: 38px;
+  --cd-radius-pill: 9999px;
+  --cd-font-sans: "SF Pro", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --cd-shadow-small: 0 2px 12px rgba(25, 32, 41, 0.05);
+  --cd-shadow-floating: 0 10px 32px rgba(25, 32, 41, 0.12);
+  --cd-shadow-dialog: 0 18px 54px rgba(25, 32, 41, 0.22);
+}
+
+:root[data-theme="dark"] {
+  --cedar-ios27-sidebar-bg: rgba(20, 25, 32, clamp(0.56, calc(0.80 * var(--ios27-glass-opacity-scale, 1)), 0.98));
+  --cedar-ios27-toolbar-bg: rgba(24, 30, 38, clamp(0.62, calc(0.84 * var(--ios27-glass-opacity-scale, 1)), 0.98));
+  --cedar-ios27-tab-capsule-bg: rgba(26, 26, 28, var(--cedar-ios27-chrome-alpha));
+  --cedar-ios27-overlay-bg: rgba(28, 33, 41, clamp(0.76, calc(0.88 * var(--ios27-glass-opacity-scale, 1)), 0.98));
+  --cedar-ios27-tab-lens-bg: rgba(157, 185, 214, 0.24);
+  --cedar-ios27-tab-unselected: #d5dce6;
+  --cedar-ios27-tab-active: #9db9d6;
+  --ios27-focus-ring-color: #6db3ff;
+  --cedar-ios27-rim: 0 0 0 0.5px var(--ios27-glass-rim, #a6a6a6);
+  --cedar-ios27-inner-rim:
+    inset 0 40px 10px -40px rgba(0, 0, 0, 0.36),
+    inset 0 -40px 10px -40px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  --cd-bg: #10151c;
+  --cd-surface: #1a2029;
+  --cd-surface-subtle: #242b36;
+  --cd-surface-hover: #2d3644;
+  --cd-primary: #8bb4e8;
+  --cd-primary-hover: #a7c8f2;
+  --cd-primary-soft: rgba(139, 180, 232, 0.18);
+  --cd-text-ink: #f2f5f9;
+  --cd-text: #f2f5f9;
+  --cd-text-secondary: rgba(226, 233, 243, 0.82);
+  --cd-muted: #98a4b5;
+  --cd-border: rgba(216, 225, 238, 0.16);
+  --cd-border-strong: rgba(216, 225, 238, 0.28);
+  --cd-shadow-small: 0 6px 20px rgba(0, 0, 0, 0.34);
+  --cd-shadow-floating: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --cd-shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.68);
+  --cd-learning-card-wash: linear-gradient(155deg, #212834, #1b212b);
+  --cd-learning-summary-wash: linear-gradient(125deg, #1b3150, #254166 65%, #3c4654);
+  --cd-learning-secondary-wash: rgba(139, 180, 232, 0.18);
+  --cd-learning-button-wash: linear-gradient(120deg, #e6d3ab, #d4bc8c);
+  --cd-learning-done-wash: rgba(230, 211, 171, 0.16);
+  --cd-learning-action-ink: #192029;
+}
+
+/* ==========================================================================
+   Accessibility Override 1: Reduce Transparency (Above Personalization)
+   Forces 100% opaque semantic surfaces and disables all backdrop-filter.
+   ========================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --ios27-glass-transparency: 0;
+    --ios27-glass-opacity-scale: 1.35;
+    --ios27-glass-blur-scale: 0;
+    --cedar-ios27-blur-lg: 0px;
+    --cedar-ios27-blur-md: 0px;
+    --cedar-ios27-blur-sm: 0px;
+    --cedar-ios27-sidebar-bg: #ffffff;
+    --cedar-ios27-toolbar-bg: #f2f2f7;
+    --cedar-ios27-tab-capsule-bg: #f2f2f7;
+    --cedar-ios27-overlay-bg: #ffffff;
+  }
+
+  :root[data-theme="dark"] {
+    --cedar-ios27-sidebar-bg: #1c1c1e;
+    --cedar-ios27-toolbar-bg: #1c1c1e;
+    --cedar-ios27-tab-capsule-bg: #1c1c1e;
+    --cedar-ios27-overlay-bg: #1c1c1e;
+  }
+
+  .sidebar.app-sidebar,
+  .app-content-toolbar.is-scrolled,
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar,
+  .date-navigator,
+  .ios27-select-menu,
+  .ios27-select-backdrop.is-mobile,
+  .app-overlay__panel,
+  .cd-dialog,
+  .recite-modal,
+  .app-toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ==========================================================================
+   Accessibility Override 2: Increase Contrast (icLight / icDark)
+   ========================================================================== */
+@media (prefers-contrast: more) {
+  :root {
+    --cd-primary: #1a3356;
+    --cd-text-secondary: #192029;
+    --cd-muted: #313b44;
+    --cd-border: #8e99a8;
+    --cd-border-strong: #596069;
+    --ios27-focus-ring-color: #16407a;
+  }
+
+  :root[data-theme="dark"] {
+    --cd-primary: #a8ccff;
+    --cd-text-secondary: #f2f5f9;
+    --cd-muted: #cdd6e3;
+    --cd-border: rgba(255, 255, 255, 0.42);
+    --cd-border-strong: rgba(255, 255, 255, 0.62);
+    --ios27-focus-ring-color: #82c4ff;
+  }
+
+  .cedar-app-shell :is(.panel, .cd-resource-card, .course-card, .favorite-card, .cd-group-card, .checkin-page .task, .card) {
+    border-width: 1px !important;
+    border-color: var(--cd-border-strong) !important;
+  }
+}
+
+/* ==========================================================================
+   Accessibility Override 3: Reduce Motion (0.2s cross-fade, keep static glass)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .cedar-app-shell *,
+  .ios27-select-backdrop,
+  .ios27-select-menu,
+  .app-overlay,
+  .app-overlay__panel {
+    animation-duration: 0.2s !important;
+    transition-duration: 0.2s !important;
+  }
+
+  .ios27-tabbar-lens,
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar,
+  .cedar-app-shell button:active:not(:disabled),
+  .sidebar .nav button:active,
+  .checkin-page .task__header.is-interactive-header:active,
+  .date-navigator > .date-navigator__icon:active:not(:disabled),
+  .date-calendar .date-calendar__day:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .checkin-page .summary .progress > span {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Shared >= 3:1 Focus Ring (Search wraps focus on container, never inner input)
+   ========================================================================== */
+.cedar-app-shell :is(button, a, select, input, textarea, [tabindex]):focus-visible,
+.ios27-select-menu :is(button, input):focus-visible,
+.app-overlay :is(button, a, select, input, textarea):focus-visible,
+.cd-dialog :is(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid var(--ios27-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.course-search:focus-within,
+.app-resource-search:focus-within,
+.ios27-select-search:focus-within {
+  outline: 2px solid var(--ios27-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.course-search input:focus-visible,
+.app-resource-search input:focus-visible,
+.ios27-select-search input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Base Canvas (Opaque, Warm Blue-Gold Ambient Wash)
+   ========================================================================== */
+html,
+body {
+  font-family: var(--cd-font-sans);
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cedar-app-shell,
+.cedar-app-shell .main,
+.cd-login-screen {
+  background:
+    radial-gradient(circle at 10% 8%, rgba(35, 65, 106, 0.07), transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(230, 211, 171, 0.14), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(74, 128, 107, 0.05), transparent 44%),
+    var(--cd-bg);
+}
+
+:root[data-theme="dark"] .cedar-app-shell,
+:root[data-theme="dark"] .cedar-app-shell .main,
+:root[data-theme="dark"] .cd-login-screen {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(35, 65, 106, 0.28), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(230, 211, 171, 0.09), transparent 40%),
+    #10151c;
+}
+
+/* ==========================================================================
+   Navigation Layer 1: Desktop & Tablet Edge-to-Edge Liquid Glass Sidebar
+   ========================================================================== */
+.sidebar.app-sidebar {
+  background: var(--cedar-ios27-sidebar-bg);
+  backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(180%);
+  border-right: 0.5px solid var(--ios27-glass-rim, var(--cd-border));
+  box-shadow: 4px 0 28px rgba(25, 32, 41, 0.04);
+}
+
+.sidebar .brandmark {
+  border-radius: 14px;
+  background: var(--cd-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(35, 65, 106, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.sidebar .nav button {
+  min-height: 44px;
+  border-radius: 9999px;
+  padding: 0 12px;
+  gap: 10px;
+  font-weight: 600;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar .nav button:active {
+  transform: scale(0.97);
+}
+
+.sidebar .nav button.active {
+  background: var(--cd-primary-soft);
+  color: var(--cd-primary);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 0.5px rgba(35, 65, 106, 0.18);
+}
+
+/* iOS 27 Colored Sidebar Icons */
+.ios27-sidebar-glyph {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(35, 65, 106, 0.10);
+  color: var(--cd-primary);
+}
+
+.ios27-sidebar-glyph[data-nav="courses"] {
+  background: rgba(201, 164, 95, 0.18);
+  color: #8c6b2d;
+}
+
+.ios27-sidebar-glyph[data-nav="dashboard"] {
+  background: rgba(40, 93, 77, 0.14);
+  color: #285d4d;
+}
+
+.ios27-sidebar-glyph[data-nav="groups"] {
+  background: rgba(117, 99, 141, 0.14);
+  color: #675480;
+}
+
+.ios27-sidebar-glyph[data-nav="feedback"] {
+  background: rgba(179, 66, 62, 0.12);
+  color: #b3423e;
+}
+
+.ios27-sidebar-glyph[data-nav="settings"] {
+  background: rgba(89, 96, 105, 0.14);
+  color: #4c5560;
+}
+
+.ios27-sidebar-glyph[data-nav="admin"] {
+  background: rgba(35, 65, 106, 0.14);
+  color: var(--cd-primary);
+}
+
+.ios27-sidebar-glyph[data-nav="guide"] {
+  background: rgba(74, 128, 107, 0.14);
+  color: #3a6e5b;
+}
+
+:root[data-theme="dark"] .ios27-sidebar-glyph {
+  color: #c2d6ee;
+}
+
+/* ==========================================================================
+   Navigation Layer 2: Uniform Top Toolbar on Scroll (54pt height)
+   ========================================================================== */
+.app-content-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  min-height: 54px;
+  padding: 8px 14px;
+  border-radius: 22px;
+  border: 0.5px solid transparent;
+  transition: background-color 0.25s ease, backdrop-filter 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.app-content-toolbar.is-scrolled,
+.app-content-toolbar.ios27-toolbar-uniform {
+  background: var(--cedar-ios27-toolbar-bg);
+  backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(185%);
+  border-color: var(--ios27-glass-rim, var(--cd-border));
+  box-shadow: 0 8px 26px rgba(25, 32, 41, 0.08);
+}
+
+/* ==========================================================================
+   Content Layer: Opaque / Grouped Surfaces (ZERO backdrop-filter — no nesting)
+   ========================================================================== */
+.cedar-app-shell :is(
+  .panel,
+  .cd-resource-card,
+  .course-card,
+  .favorite-card,
+  .cd-group-card,
+  .card,
+  details.learning-config-section,
+  .cd-login-screen .app-login-card
+) {
+  background-color: var(--cd-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0.5px solid var(--cd-border);
+  border-radius: var(--cd-radius-card);
+  box-shadow: var(--cd-shadow-small);
+}
+
+/* Preserve Checkin Card Champaign Gold & Blue Contract (ui.md) */
+.checkin-page .task {
+  background: var(--cd-learning-card-wash, var(--cd-surface));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0.5px solid var(--cd-border);
+  border-radius: var(--cd-radius-card);
+  box-shadow: var(--cd-shadow-small);
+}
+
+.checkin-page .task.is-completed {
+  border-inline-start: 4px solid var(--cd-primary);
+}
+
+.checkin-page .task__header.is-interactive-header {
+  cursor: pointer;
+  border-radius: 14px;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.checkin-page .task__header.is-interactive-header:active {
+  transform: scale(0.985);
+  opacity: 0.78;
+}
+
+/* Gradient Hero Legibility (iOS 27 HIG: text-shadow + >=0.85 subtitle) */
+.checkin-page .summary {
+  border-radius: 26px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 10px 28px rgba(35, 65, 106, 0.18);
+}
+
+.checkin-page .summary :is(h2, strong, .learning-fraction) {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.checkin-page .summary .summary__eyebrow,
+.checkin-page .summary .learning-fraction small,
+.checkin-page .summary .learning-fraction span {
+  opacity: 0.92;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.checkin-page .summary .progress {
+  height: 6px;
+  border-radius: 9999px;
+}
+
+/* Interactive Buttons (Snappy spring press, hover gated to fine pointer) */
+.checkin-page .task .actions > button,
+.cedar-app-shell button.primary,
+.cedar-app-shell button.secondary,
+.cedar-app-shell button.ghost,
+.cedar-app-shell button.quiet,
+.cedar-app-shell button.danger {
+  min-height: 44px;
+  border-radius: 9999px;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, background-color 0.18s ease;
+}
+
+.cedar-app-shell button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .checkin-page .task .actions > button:hover,
+  .cedar-app-shell button:hover {
+    filter: none;
+  }
+}
+
+/* ==========================================================================
+   Course Library, Search Fields & Segmented Controls (Concentric & Opaque)
+   ========================================================================== */
+.course-library .course-index {
+  gap: 14px !important;
+}
+
+.course-index > .course-card {
+  grid-template-columns: 84px minmax(0, 1fr) !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  border-radius: 24px !important;
+  border: 0.5px solid var(--cd-border) !important;
+  background-color: var(--cd-surface) !important;
+}
+
+.course-index .course-cover {
+  width: 84px;
+  height: 84px;
+  border-radius: 12px !important;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.course-index .course-card-copy {
+  padding: 0 !important;
+  min-width: 0;
+}
+
+.library-feature {
+  border-radius: 26px !important;
+  border: 0.5px solid var(--cd-border);
+  box-shadow: var(--cd-shadow-floating);
+}
+
+.library-feature :is(h2, h3, p) {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.library-feature button {
+  min-height: 44px;
+  border-radius: 9999px !important;
+  padding-inline: 18px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+.mobile-learning-sections,
+.course-library .course-source-tabs {
+  padding: 4px !important;
+  gap: 4px !important;
+  border-radius: 9999px !important;
+  border: 0.5px solid var(--cd-border) !important;
+  background: var(--ios27-color-fill-tertiary, rgba(118, 118, 128, 0.12)) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  margin-bottom: 14px;
+}
+
+.admin-tabs {
+  padding: 6px !important;
+  gap: 6px !important;
+  border-radius: 20px !important;
+  border: 0.5px solid var(--cd-border) !important;
+  background: var(--ios27-color-fill-tertiary, rgba(118, 118, 128, 0.12)) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  margin-bottom: 14px;
+}
+
+.mobile-learning-sections button,
+.course-library .course-source-tabs button {
+  min-height: 40px;
+  border-radius: 9999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--cd-text-secondary) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-tabs button {
+  min-height: 44px;
+  border-radius: 14px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--cd-text-secondary) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mobile-learning-sections button.active,
+.course-library .course-source-tabs button.active,
+.admin-tabs button.primary,
+.admin-tabs button.active {
+  background: var(--cd-surface) !important;
+  color: var(--cd-primary) !important;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(25, 32, 41, 0.10) !important;
+}
+
+:root[data-theme="dark"] .mobile-learning-sections button.active,
+:root[data-theme="dark"] .course-library .course-source-tabs button.active,
+:root[data-theme="dark"] .admin-tabs button.primary,
+:root[data-theme="dark"] .admin-tabs button.active {
+  background: rgba(157, 185, 214, 0.24) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Search Capsules (Opaque container, >= 44px height) */
+.course-search,
+.app-resource-search {
+  min-height: 44px;
+  border-radius: 9999px !important;
+  border: 0.5px solid var(--cd-border) !important;
+  background: var(--cd-surface) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 2px 10px rgba(25, 32, 41, 0.04) !important;
+  padding: 4px 6px 4px 10px !important;
+}
+
+.course-search .course-search__submit,
+.app-resource-search .app-resource-search__icon,
+.app-resource-search .app-resource-search__refresh {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 9999px !important;
+}
+
+/* Form Controls (44px min-height, zero backdrop-filter) */
+.cedar-app-shell select,
+.app-overlay select,
+.recite-overlay select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  border-radius: 9999px;
+  border: 0.5px solid var(--cd-border-strong, var(--cd-border));
+  background-color: var(--cd-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2323416a' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 15px 15px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 8px 38px 8px 14px;
+  color: var(--cd-text);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+:root[data-theme="dark"] .cedar-app-shell select,
+:root[data-theme="dark"] .app-overlay select,
+:root[data-theme="dark"] .recite-overlay select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238bb4e8' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+}
+
+.cedar-app-shell input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="search"]):not([type="file"]),
+.cedar-app-shell textarea,
+.app-overlay input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="search"]):not([type="file"]),
+.app-overlay textarea,
+.recite-overlay input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="search"]):not([type="file"]),
+.recite-overlay textarea {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 0.5px solid var(--cd-border-strong, var(--cd-border));
+  background-color: var(--cd-surface);
+  color: var(--cd-text);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cedar-app-shell input[type="file"],
+.app-overlay input[type="file"] {
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 18px;
+  border: 1px dashed var(--cd-border-strong);
+  background: var(--cd-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--cd-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cedar-app-shell input[type="file"]::file-selector-button,
+.app-overlay input[type="file"]::file-selector-button,
+.cedar-app-shell input[type="file"]::-webkit-file-upload-button,
+.app-overlay input[type="file"]::-webkit-file-upload-button {
+  min-height: 38px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 0.5px solid rgba(35, 65, 106, 0.18);
+  border-radius: 9999px;
+  background: var(--cd-primary-soft);
+  color: var(--cd-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cedar-app-shell input[type="checkbox"],
+.app-overlay input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--cd-border-strong);
+  background: var(--cd-surface);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cedar-app-shell input[type="checkbox"]::after,
+.app-overlay input[type="checkbox"]::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg) scale(0);
+  margin-top: -2px;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cedar-app-shell input[type="checkbox"]:checked,
+.app-overlay input[type="checkbox"]:checked {
+  background: var(--cd-primary);
+  border-color: var(--cd-primary);
+}
+
+.cedar-app-shell input[type="checkbox"]:checked::after,
+.app-overlay input[type="checkbox"]:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+.cedar-app-shell input[type="radio"],
+.app-overlay input[type="radio"],
+.cedar-app-shell input[type="range"],
+.app-overlay input[type="range"] {
+  accent-color: var(--cd-primary);
+}
+
+.cd-dialog-close,
+.app-overlay__close,
+.recite-close {
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  border-radius: 9999px !important;
+  background: var(--cd-surface-subtle) !important;
+  border: 0.5px solid var(--cd-border) !important;
+}
+
+/* ==========================================================================
+   Navigation Layer 3: Liquid Glass Select Menu (34px Desktop / 38px Sheet)
+   ========================================================================== */
+.ios27-select-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: transparent;
+}
+
+.ios27-select-backdrop.is-mobile {
+  background: rgba(25, 32, 41, 0.34);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ios27-select-menu {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--cd-radius-dialog);
+  overflow: hidden;
+  background: var(--cedar-ios27-overlay-bg);
+  backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(190%);
+  border: 0.5px solid var(--ios27-glass-rim, var(--cd-border));
+  box-shadow: var(--cd-shadow-dialog), var(--cedar-ios27-inner-rim);
+}
+
+.ios27-select-menu.is-mobile {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: min(76dvh, 620px);
+  border-radius: var(--cd-radius-sheet) var(--cd-radius-sheet) 0 0;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Kit 27.0.2 Sheet Grabber: 58x4px @ top 5px */
+.ios27-select-grabber,
+.ios27-sheet-grabber {
+  width: 58px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--cd-border-strong);
+  margin: 5px auto 6px;
+  flex-shrink: 0;
+}
+
+.ios27-select-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px 8px 20px;
+  border-bottom: 0.5px solid var(--cd-border);
+  flex-shrink: 0;
+}
+
+.ios27-select-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--cd-text);
+}
+
+.ios27-select-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 0.5px solid var(--cd-border);
+  background: var(--cd-surface-subtle);
+  color: var(--cd-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ios27-select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 12px 4px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 9999px;
+  background: var(--cd-surface-subtle);
+  color: var(--cd-muted);
+  flex-shrink: 0;
+}
+
+.ios27-select-search input {
+  width: 100%;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--cd-text);
+  font-size: 16px;
+  padding: 6px 0;
+}
+
+.ios27-select-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ios27-select-group {
+  padding: 8px 12px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--cd-muted);
+  text-transform: uppercase;
+}
+
+.ios27-select-option {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cd-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ios27-select-menu.is-mobile .ios27-select-option {
+  min-height: 48px;
+  font-size: 16px;
+  padding: 10px 14px;
+}
+
+.ios27-select-option.is-highlighted:not(:disabled),
+.ios27-select-option:hover:not(:disabled) {
+  background: var(--cd-surface-subtle);
+}
+
+.ios27-select-option.is-selected {
+  background: var(--cd-primary-soft);
+  color: var(--cd-primary);
+  font-weight: 600;
+}
+
+.ios27-select-option:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ios27-select-option__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ios27-select-option__check {
+  flex-shrink: 0;
+  color: var(--cd-primary);
+}
+
+.ios27-select-empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--cd-muted);
+}
+
+.ios27-select-footer {
+  padding: 8px 12px 4px;
+  border-top: 0.5px solid var(--cd-border);
+  flex-shrink: 0;
+}
+
+.ios27-select-cancel {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--cd-surface-subtle);
+  color: var(--cd-primary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ios27-select-fade-enter-active,
+.ios27-select-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.ios27-select-fade-enter-active .ios27-select-menu,
+.ios27-select-fade-leave-active .ios27-select-menu {
+  transition: transform 0.26s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.2s ease;
+}
+
+.ios27-select-fade-enter-from,
+.ios27-select-fade-leave-to {
+  opacity: 0;
+}
+
+.ios27-select-fade-enter-from .ios27-select-menu:not(.is-mobile),
+.ios27-select-fade-leave-to .ios27-select-menu:not(.is-mobile) {
+  transform: scale(0.95) translateY(-4px);
+}
+
+.ios27-select-fade-enter-from .ios27-select-menu.is-mobile,
+.ios27-select-fade-leave-to .ios27-select-menu.is-mobile {
+  transform: translateY(100%);
+}
+
+/* ==========================================================================
+   Floating Date Navigator Capsule & Calendar Sheet
+   ========================================================================== */
+.date-navigator {
+  padding: 4px !important;
+  gap: 2px;
+  border-radius: 9999px !important;
+  border: 0.5px solid var(--ios27-glass-rim, var(--cd-border)) !important;
+  background: var(--cedar-ios27-tab-capsule-bg) !important;
+  backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(185%);
+  box-shadow: 0 6px 20px rgba(25, 32, 41, 0.08), var(--cedar-ios27-inner-rim);
+}
+
+.date-navigator > .date-navigator__icon {
+  width: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  color: var(--cd-primary) !important;
+  transition: background-color 0.18s ease, transform 0.16s ease;
+}
+
+.date-navigator > .date-navigator__icon:active:not(:disabled) {
+  background: var(--cd-primary-soft) !important;
+  transform: scale(0.92);
+}
+
+.date-navigator > .date-navigator__label {
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  color: var(--cd-text) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.2px;
+}
+
+.date-navigator > .date-navigator__today {
+  min-height: 40px !important;
+  margin-left: 2px !important;
+  padding: 0 14px !important;
+  border-left: 0 !important;
+  border-radius: 9999px !important;
+  background: var(--cd-primary-soft) !important;
+  color: var(--cd-primary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.date-field__trigger {
+  min-height: 44px;
+  border-radius: 14px !important;
+  border: 0.5px solid var(--cd-border-strong, var(--cd-border)) !important;
+  background: var(--cd-surface) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.date-field__trigger svg {
+  color: var(--cd-primary);
+}
+
+.date-field__clear {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px !important;
+  border: 0.5px solid var(--cd-border-strong, var(--cd-border)) !important;
+  background: var(--cd-surface) !important;
+}
+
+/* Overlays, Dialogs & Calendar Sheets (34px Alert / 38px Sheet) */
+.app-overlay__panel,
+.cd-dialog,
+.recite-modal {
+  border-radius: var(--cd-radius-dialog);
+  background: var(--cedar-ios27-overlay-bg);
+  backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(190%);
+  border: 0.5px solid var(--ios27-glass-rim, var(--cd-border));
+  box-shadow: var(--cd-shadow-dialog), var(--cedar-ios27-inner-rim);
+}
+
+.date-calendar.app-overlay__panel {
+  border-radius: var(--cd-radius-dialog) !important;
+  background: var(--cedar-ios27-overlay-bg) !important;
+  backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-lg)) saturate(190%);
+}
+
+.date-calendar .date-calendar__month .icon-button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  background: var(--cd-surface-subtle);
+  color: var(--cd-primary);
+}
+
+.date-calendar .date-calendar__day {
+  border-radius: 9999px !important;
+  min-height: 44px;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.date-calendar .date-calendar__day:active:not(:disabled) {
+  transform: scale(0.90);
+}
+
+.date-calendar .date-calendar__day.selected {
+  background: var(--cd-primary) !important;
+  border-color: var(--cd-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(35, 65, 106, 0.28);
+}
+
+.date-calendar .date-calendar__day.recorded:not(.selected) {
+  background: var(--cd-learning-action-soft, #f8f4ea);
+  border: 0.5px solid var(--cd-learning-action-border, #d8c9aa);
+  color: var(--cd-primary);
+}
+
+.date-calendar .date-calendar__month-option {
+  border-radius: 14px !important;
+  font-weight: 600;
+}
+
+.date-calendar .date-calendar__today {
+  min-height: 44px;
+  border-radius: 9999px !important;
+  background: var(--cd-primary-soft) !important;
+  color: var(--cd-primary) !important;
+  font-weight: 600;
+  border: 0 !important;
+}
+
+/* Segmented Tabs (Personal Settings / Reader) */
+.ios27-segmented,
+.ios27-viewer-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--ios27-color-fill-tertiary, rgba(118, 118, 128, 0.12));
+}
+
+.ios27-segmented {
+  width: 100%;
+  min-height: 44px;
+}
+
+.ios27-segmented__btn,
+.ios27-viewer-segmented__btn {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--cd-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ios27-segmented__btn.is-active,
+.ios27-viewer-segmented__btn.is-active {
+  background: var(--cd-surface);
+  color: var(--cd-primary);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(25, 32, 41, 0.10);
+}
+
+:root[data-theme="dark"] .ios27-segmented__btn.is-active,
+:root[data-theme="dark"] .ios27-viewer-segmented__btn.is-active {
+  background: rgba(157, 185, 214, 0.22);
+  color: #ffffff;
+}
+
+/* Personal Settings Appearance Controls */
+.ios27-personal-glass {
+  display: grid;
+  gap: 14px;
+}
+
+.ios27-personal-glass__row {
+  display: grid;
+  gap: 8px;
+}
+
+.ios27-personal-glass__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ios27-personal-glass__a11y-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--cd-primary-soft);
+  color: var(--cd-primary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ios27-transparency-slider {
+  width: 100%;
+  accent-color: var(--cd-primary);
+  height: 36px;
+}
+
+.ios27-preset-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ios27-preset-chip {
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  border: 0.5px solid var(--cd-border);
+  background: var(--cd-surface-subtle);
+  color: var(--cd-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ios27-preset-chip.is-active {
+  background: var(--cd-primary);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Reader Helpers */
+.ios27-scripture-hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: var(--cd-learning-action-soft, #f8f4ea);
+  border: 0.5px solid var(--cd-learning-action-border, #d8c9aa);
+  color: var(--cd-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ios27-reader-presets {
+  display: flex;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.ios27-reader-preset-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 9999px;
+  border: 0.5px solid var(--cd-border);
+  background: var(--cd-surface-subtle);
+  color: var(--cd-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ios27-reader-preset-btn.is-active {
+  background: var(--cd-primary);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.viewer-scripture .bible-verse {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 2px 4px;
+  transition: background-color 0.18s ease;
+}
+
+.viewer-scripture .bible-verse.is-verse-highlighted {
+  background: rgba(230, 211, 171, 0.36);
+  text-decoration: underline;
+  text-decoration-color: rgba(35, 65, 106, 0.65);
+  text-underline-offset: 4px;
+}
+
+.recite-blank-input {
+  border-radius: 10px !important;
+  background: rgba(35, 65, 106, 0.08);
+  border: 0.5px solid var(--cd-border);
+}
+
+/* ==========================================================================
+   Mobile (<768px) — Uniform Top Bar, Floating 62pt TabBar, 38px Bottom Sheets
+   ========================================================================== */
+@media (max-width: 767px) {
+  .cedar-app-shell .content {
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px calc(98px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Flush Uniform Top Toolbar on Mobile Scroll (54pt + safe-area-inset-top) */
+  .app-content-toolbar {
+    margin-inline: -16px;
+    width: calc(100% + 32px);
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px 8px;
+    margin-top: calc(-1 * (env(safe-area-inset-top, 0px) + 6px));
+    border-radius: 0;
+    border-width: 0 0 0.5px 0;
+  }
+
+  /* >= 16px inputs on mobile to prevent iOS Safari zoom-on-focus */
+  .cedar-app-shell :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea),
+  .app-overlay :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea) {
+    font-size: 16px;
+  }
+
+  .group-switcher__trigger,
+  .app-resource-toolbar > button,
+  .admin-checkbox-row .admin-toggle {
+    min-height: 44px;
+  }
+
+  /* Floating 62pt Liquid Glass TabBar Capsule */
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar {
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: 410px;
+    margin-inline: auto;
+    height: 62px;
+    padding: 4px;
+    border-radius: 9999px;
+    border-top: 0;
+    column-gap: 0;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    background: var(--cedar-ios27-tab-capsule-bg);
+    backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(190%);
+    -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(190%);
+    box-shadow:
+      0 10px 34px rgba(25, 32, 41, 0.16),
+      0 2px 8px rgba(25, 32, 41, 0.08),
+      var(--cedar-ios27-rim),
+      var(--cedar-ios27-inner-rim);
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  :root[data-theme="dark"] .mobilebar.app-mobile-nav.ios27-mobile-tabbar {
+    box-shadow:
+      0 14px 38px rgba(0, 0, 0, 0.55),
+      var(--cedar-ios27-rim),
+      var(--cedar-ios27-inner-rim);
+  }
+
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar.is-scrubbing {
+    transform: scale(1.018);
+  }
+
+  .ios27-tabbar-lens {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: 54px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 1;
+    transform-origin: center center;
+    will-change: transform, width;
+    background: var(--cedar-ios27-tab-lens-bg);
+    box-shadow:
+      0 2px 10px rgba(25, 32, 41, 0.08),
+      0 0 0 0.5px rgba(255, 255, 255, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  :root[data-theme="dark"] .ios27-tabbar-lens {
+    box-shadow:
+      0 4px 14px rgba(0, 0, 0, 0.34),
+      0 0 0 0.5px rgba(255, 255, 255, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .ios27-tabbar-lens.is-scrubbing {
+    box-shadow:
+      0 6px 20px rgba(35, 65, 106, 0.22),
+      0 0 0 1px rgba(255, 255, 255, 0.85),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+  }
+
+  .ios27-tabbar-lens-specular {
+    position: absolute;
+    inset: 2px 10px auto;
+    height: 14px;
+    border-radius: 9999px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55), transparent);
+    opacity: 0.72;
+  }
+
+  :root[data-theme="dark"] .ios27-tabbar-lens-specular {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.20), transparent);
+  }
+
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar button {
+    position: relative;
+    z-index: 2;
+    height: 54px;
+    min-height: 54px;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--cedar-ios27-tab-unselected);
+    font-size: 11px;
+    line-height: 13px;
+    font-weight: 600;
+    gap: 2px;
+  }
+
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar button.active {
+    background: transparent;
+    color: var(--cedar-ios27-tab-active);
+    font-weight: 700;
+    letter-spacing: -0.1px;
+  }
+
+  /* Mobile Bottom Sheets: 38px Top Radius + 58x4px Grabber */
+  .cd-dialog-backdrop,
+  .app-overlay:has(.date-calendar),
+  .app-overlay:has(.group-switcher-dialog) {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .cd-dialog.app-more-dialog,
+  .date-calendar.app-overlay__panel,
+  .group-switcher-dialog.app-overlay__panel {
+    width: 100% !important;
+    max-width: none !important;
+    border-radius: var(--cd-radius-sheet) var(--cd-radius-sheet) 0 0 !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-more-dialog__body {
+    background: transparent !important;
+  }
+
+  .app-more-dialog__action {
+    border-radius: 16px !important;
+    min-height: 52px;
+  }
+
+  .ios27-viewer-segmented {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .app-toast {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 9999px !important;
+    backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(180%);
+    box-shadow: var(--cd-shadow-floating), var(--cedar-ios27-rim);
+  }
+}
+
+@media (min-width: 768px) {
+  .ios27-sheet-grabber {
+    display: none;
+  }
+
+  .app-content-toolbar {
+    top: 10px;
+  }
+}
+
+/* ==========================================================================
+   iPad Tablet (768px - 1199px): Fix compact sidebar glyph + label alignment
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .sidebar.app-sidebar {
+    width: 88px;
+    padding: 20px 8px 16px;
+  }
+
+  .cedar-app-shell .main {
+    margin-left: 88px;
+    width: calc(100% - 88px);
+  }
+
+  .sidebar.app-sidebar .nav button {
+    height: 64px;
+    min-height: 64px;
+    padding: 6px 4px;
+    border-radius: 16px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .sidebar.app-sidebar .nav button .ios27-sidebar-glyph {
+    display: inline-flex !important;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .sidebar.app-sidebar .nav button > span:not(.ios27-sidebar-glyph) {
+    display: block !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .sidebar.app-sidebar .app-sidebar__actions button {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    border-radius: 14px;
+  }
+}
+
+/* ==========================================================================
+   Desktop Fine-Pointer Hover, Thin Scrollbars & Reader Solid Reading Surface
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .cedar-app-shell :is(.cd-resource-card, .course-card, .cd-group-card):hover {
+    border-color: var(--cd-border-strong);
+    box-shadow: var(--cd-shadow-floating);
+  }
+
+  .sidebar.app-sidebar .nav button:not(.active):hover {
+    background: var(--cd-surface-subtle);
+    color: var(--cd-text);
+  }
+}
+
+.cedar-app-shell,
+.ios27-select-list,
+.app-overlay__body,
+.viewer-main {
+  scrollbar-width: thin;
+}
+
+.app-overlay--viewer .viewer-body,
+.app-overlay--viewer .viewer-markdown {
+  background-color: var(--cd-surface);
+  color: var(--cd-text);
+}
+
+/* ==========================================================================
+   Dark Mode Hardcoded White Surface Fixes (Login, More Sheet, Resource Graph)
+   ========================================================================== */
+:root[data-theme="dark"] .cd-login-screen .app-login-card {
+  background: var(--cd-surface) !important;
+  border-color: var(--cd-border) !important;
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .cd-input-box input {
+  background: var(--cd-surface-subtle) !important;
+  color: var(--cd-text) !important;
+  border-color: var(--cd-border) !important;
+}
+
+:root[data-theme="dark"] .app-more-dialog,
+:root[data-theme="dark"] .app-more-dialog .cd-dialog-head,
+:root[data-theme="dark"] .app-more-dialog .cd-dialog-foot {
+  background: var(--cedar-ios27-overlay-bg) !important;
+}
+
+:root[data-theme="dark"] .app-more-dialog__action:not(.app-more-dialog__danger),
+:root[data-theme="dark"] .app-more-dialog .app-dialog-full-button {
+  background: var(--cd-surface-subtle) !important;
+  color: var(--cd-text) !important;
+  border-color: var(--cd-border) !important;
+}
+
+:root[data-theme="dark"] .resource-svg-book.status-broken rect,
+:root[data-theme="dark"] .resource-svg-book.status-revoked rect,
+:root[data-theme="dark"] .resource-svg-book.status-removed rect {
+  fill: rgba(179, 66, 62, 0.18) !important;
+}
+
+/* ==========================================================================
+   Android In-App Banner, Scroll-Lock & Ultra-Narrow / Landscape Mobile Polish
+   ========================================================================== */
+.ios27-select-backdrop,
+.cd-dialog-backdrop {
+  overscroll-behavior: contain;
+}
+
+.android-reminder-banner {
+  border-radius: 22px !important;
+  background: var(--cedar-ios27-overlay-bg) !important;
+  backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--cedar-ios27-blur-md)) saturate(185%);
+  border: 0.5px solid var(--ios27-glass-rim, var(--cd-border)) !important;
+  box-shadow: var(--cd-shadow-floating), var(--cedar-ios27-inner-rim) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .android-reminder-banner {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--cd-surface) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .content .app-resource-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .ios27-preset-row {
+    gap: 4px;
+  }
+
+  .ios27-preset-chip {
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 480px) {
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar {
+    height: 52px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobilebar.app-mobile-nav.ios27-mobile-tabbar button,
+  .ios27-tabbar-lens {
+    height: 44px;
+    min-height: 44px;
+  }
+}

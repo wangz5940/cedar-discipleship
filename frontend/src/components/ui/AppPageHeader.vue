@@ -1,4 +1,5 @@
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import GroupSwitcher from './GroupSwitcher.vue';
 
 defineProps({
@@ -9,10 +10,28 @@ defineProps({
   activeGroup: { type: Object, default: null },
 });
 defineEmits(['switch', 'set-default']);
+
+const isScrolled = ref(false);
+
+function handleScroll() {
+  if (typeof window === 'undefined') return;
+  isScrolled.value = window.scrollY > 8;
+}
+
+onMounted(() => {
+  if (typeof window === 'undefined') return;
+  handleScroll();
+  window.addEventListener('scroll', handleScroll, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  if (typeof window === 'undefined') return;
+  window.removeEventListener('scroll', handleScroll);
+});
 </script>
 
 <template>
-  <header v-if="title || groups.length > 1" class="app-content-toolbar" :class="{ 'has-multiple-groups': groups.length > 1 }">
+  <header v-if="title || groups.length > 1" class="app-content-toolbar" :class="{ 'has-multiple-groups': groups.length > 1, 'is-scrolled': isScrolled, 'ios27-toolbar-uniform': isScrolled }">
     <h1 v-if="title" class="app-page-title">{{ title }}</h1>
     <GroupSwitcher
       :groups="groups"

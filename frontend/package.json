@@ -16,6 +16,7 @@
     "@ant-design/icons-vue": "^7.0.1",
     "@chinese-fonts/lywkpmydb": "2.0.0",
     "@chinese-fonts/syst": "3.0.0",
+    "@ios27_design_system/tokens": "^1.0.2",
     "@lucide/vue": "^1.31.0",
     "@vitejs/plugin-vue": "^5.2.4",
     "ant-design-vue": "^4.2.6",

@@ -5,8 +5,8 @@
   "start_url": "/launch",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f7f3",
-  "theme_color": "#f7f7f3",
+  "background_color": "#F2F4F8",
+  "theme_color": "#F2F4F8",
   "icons": [
     {
       "src": "/site-avatar.png",

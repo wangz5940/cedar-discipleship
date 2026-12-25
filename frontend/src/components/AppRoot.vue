@@ -646,6 +646,7 @@ async function refreshResources() {
       @click.self="showMobileMoreMenu = false"
     >
       <section v-dialog-focus="() => { showMobileMoreMenu = false; }" class="cd-dialog app-more-dialog" aria-label="账户与更多功能">
+        <div class="ios27-sheet-grabber" aria-hidden="true"></div>
         <header class="cd-dialog-head">
           <div class="inline app-dialog-account">
             <div class="avatar">{{ (user?.member_name || user?.display_name || user?.username || '?').slice(0, 1) }}</div>
