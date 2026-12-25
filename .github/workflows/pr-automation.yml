@@ -1,0 +1,187 @@
+name: PR Automation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-automation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage-and-summarize:
+    name: Auto-label and impact summary
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Check out PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Label PR and post sticky impact report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const prNumber = pr.number;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100,
+            });
+
+            const filenames = files.map((f) => f.filename);
+            const has = (re) => filenames.some((name) => re.test(name));
+
+            const labelCatalog = {
+              frontend: { color: '1f6347', description: '前端界面、样式与 PWA 改动' },
+              backend: { color: '1d76db', description: 'Go 后端、接口与数据库改动' },
+              deploy: { color: 'd93f0b', description: 'Docker、Nginx 与部署运维改动' },
+              automation: { color: '5319e7', description: 'CI/CD、Dependabot 与自动化脚本改动' },
+              docs: { color: '0e8a16', description: '文档、约束与更新日志改动' },
+              dependencies: { color: '0366d6', description: '第三方依赖或基础镜像升级' },
+            };
+
+            const targetLabels = new Set();
+            if (has(/^frontend\//)) targetLabels.add('frontend');
+            if (has(/^backend\//)) targetLabels.add('backend');
+            if (has(/^(deploy\/|frontend\/nginx\.conf$|frontend\/Dockerfile$|backend\/Dockerfile$|scripts\/.*deploy.*\.sh$)/)) {
+              targetLabels.add('deploy');
+            }
+            if (has(/^(\.github\/|scripts\/auto-pr-check\.sh$|scripts\/test_automation_configs\.py$)/)) {
+              targetLabels.add('automation');
+            }
+            if (has(/^(docs\/|README\.md$|AGENTS\.md$|CHANGE-CONSTRAINTS\.md$|ui\.md$|CHANGELOG\.md$)/)) {
+              targetLabels.add('docs');
+            }
+            if (
+              pr.user?.login === 'dependabot[bot]' ||
+              has(/(package(-lock)?\.json|go\.mod|go\.sum)$/)
+            ) {
+              targetLabels.add('dependencies');
+            }
+
+            if (targetLabels.size > 0) {
+              const existing = await github.paginate(github.rest.issues.listLabelsForRepo, {
+                owner,
+                repo,
+                per_page: 100,
+              });
+              const existingNames = new Set(existing.map((l) => l.name.toLowerCase()));
+              for (const label of targetLabels) {
+                if (!existingNames.has(label.toLowerCase()) && labelCatalog[label]) {
+                  try {
+                    await github.rest.issues.createLabel({
+                      owner,
+                      repo,
+                      name: label,
+                      color: labelCatalog[label].color,
+                      description: labelCatalog[label].description,
+                    });
+                  } catch (err) {
+                    core.info(`Label ${label} already exists or could not be created: ${err.message}`);
+                  }
+                }
+              }
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: prNumber,
+                labels: [...targetLabels],
+              });
+            }
+
+            const totalAdditions = files.reduce((sum, f) => sum + (f.additions || 0), 0);
+            const totalDeletions = files.reduce((sum, f) => sum + (f.deletions || 0), 0);
+
+            const riskChecks = [];
+            if (has(/^frontend\/nginx\.conf$/)) riskChecks.push('触及 `frontend/nginx.conf`（需关注静态资源放行与反向代理路由）');
+            if (has(/^deploy\//)) riskChecks.push('触及 `deploy/` 编排配置（请确认 `Config and Nginx validation` 通过）');
+            if (has(/^backend\/.*migrations?\//)) riskChecks.push('触及数据库迁移文件（请确认兼容现有数据且可安全回滚）');
+            if (has(/^\.github\/workflows\//)) riskChecks.push('触及 GitHub Actions 工作流（请确认本 PR CI 与权限最小化）');
+            if (has(/^frontend\/public\/(site\.webmanifest|.*icon.*|site-avatar\.png)$/)) {
+              riskChecks.push('触及 PWA 清单或图标资产（请确认 `pwaInstall.test.js` 通过）');
+            }
+
+            // Detect newly introduced Array/String .at( calls in browser JS/Vue/TS files (iOS 15.0-15.3 Safari guard)
+            const atWarnings = [];
+            for (const f of files) {
+              if (!/^frontend\/src\/.*\.(js|ts|vue)$/.test(f.filename) || /\.test\./.test(f.filename)) continue;
+              const patch = f.patch || '';
+              for (const line of patch.split('\n')) {
+                if (line.startsWith('+') && !line.startsWith('+++') && /\.at\s*\(/.test(line)) {
+                  atWarnings.push(`\`${f.filename}\`: \`${line.slice(1).trim().slice(0, 80)}\``);
+                }
+              }
+            }
+
+            const isDependabot = pr.user?.login === 'dependabot[bot]';
+            const changelogFile = files.find((f) => f.filename === 'CHANGELOG.md');
+            const hasPrRef = Boolean(changelogFile?.patch && changelogFile.patch.includes(`关联 PR：#${prNumber}`));
+
+            const lines = [
+              '<!-- cedar-auto-pr-summary -->',
+              '### 🤖 Cedar 自动化 PR 体检报告',
+              '',
+              `- **改动规模**：${files.length} 个文件（+${totalAdditions} / -${totalDeletions}）`,
+              `- **自动标签**：${targetLabels.size > 0 ? [...targetLabels].map((l) => `\`${l}\``).join(' ') : '无'}`,
+              `- **CHANGELOG 状态**：${
+                isDependabot
+                  ? '依赖自动升级 PR（豁免人工 CHANGELOG 条目）'
+                  : hasPrRef
+                    ? `✅ 已在 \`CHANGELOG.md\` 关联 \`#${prNumber}\``
+                    : `⚠️ 尚未检测到 \`关联 PR：#${prNumber}\`，请补充至 \`CHANGELOG.md\` 顶部`
+              }`,
+              `- **iOS 15 兼容扫描（\`.at()\`）**：${
+                atWarnings.length === 0 ? '✅ 未在新增前端业务代码中检测到 `.at()`' : `⚠️ 检测到 ${atWarnings.length} 处疑似 \`.at(\` 调用`
+              }`,
+            ];
+
+            if (atWarnings.length > 0) {
+              lines.push('', '<details><summary>查看疑似 .at() 调用</summary>', '');
+              for (const item of atWarnings.slice(0, 10)) lines.push(`- ${item}`);
+              lines.push('', '</details>');
+            }
+
+            if (riskChecks.length > 0) {
+              lines.push('', '**敏感影响面提示：**');
+              for (const item of riskChecks) lines.push(`- ${item}`);
+            }
+
+            lines.push(
+              '',
+              `_自动化报告会在每次推送提交时原地刷新；所有必需 CI 绿灯后即可使用 **Squash and merge** 合入 \`master\`。_`
+            );
+
+            const body = lines.join('\n');
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+            const existingComment = comments.find((c) => c.body && c.body.includes('<!-- cedar-auto-pr-summary -->'));
+
+            if (existingComment) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existingComment.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body,
+              });
+            }

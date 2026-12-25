@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
 
       - name: Require a prepended changelog entry for this PR
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

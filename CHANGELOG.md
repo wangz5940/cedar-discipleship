@@ -2,6 +2,12 @@
 
 项目的重要变更均记录在此文件中，并按时间倒序排列。
 
+## 2026-12-26 | 完善仓库全自动化工程基建
+
+- 关联 PR：#162。
+- 新增：配置 `.github/dependabot.yml` 自动分组更新 Go、npm、Docker 与 GitHub Actions 依赖；新增 `PR Automation` 自动路径打标与原地刷新 PR 体检报告（含敏感影响面、CHANGELOG 关联与 iOS 15 `.at()` 兼容扫描）；新增 `Security and Health` 工作流自动校验 `docker compose`、`frontend/nginx.conf`（`nginx -t`）、YAML 语法及每周安全漏洞巡检；增强 `Build Docker Images` 在 `master` 镜像就绪后自动输出 NAS 一键部署摘要并同步 `next` Draft Release；新增本地一键自检脚本 `scripts/auto-pr-check.sh` 及配置回归单测 `scripts/test_automation_configs.py`。
+- 变更：`Changelog` 工作流为 `dependabot[bot]` 自动依赖 PR 豁免人工 `CHANGELOG.md` 条目检查，普通 PR 校验与占位符拦截保持不变；同步更新 `AGENTS.md` 自动化闭环规范，业务流程、接口与数据结构无变化，无数据库迁移。
+
 ## 2026-12-25 | 升级 Cedar 为 iOS 风格极简层叠香柏 Logo
 
 - 关联 PR：#161。

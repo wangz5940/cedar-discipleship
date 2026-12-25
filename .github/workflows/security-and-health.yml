@@ -1,0 +1,115 @@
+name: Security and Health
+
+on:
+  pull_request:
+    paths:
+      - "deploy/**"
+      - "frontend/nginx.conf"
+      - ".github/**"
+  push:
+    branches: [master]
+    paths:
+      - "deploy/**"
+      - "frontend/nginx.conf"
+      - ".github/**"
+  schedule:
+    # Weekly Monday 09:00 Asia/Shanghai (01:00 UTC)
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-and-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  config-guard:
+    name: Config and Nginx validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose syntax
+        env:
+          MYSQL_PASSWORD: ci-dummy-mysql-password
+          MYSQL_ROOT_PASSWORD: ci-dummy-root-password
+          AGP_JWT_SECRET: ci-dummy-jwt-secret-0123456789abcdef
+          BOOTSTRAP_SUPERADMIN_PASSWORD: ci-dummy-admin-password
+        run: |
+          docker compose -f deploy/docker-compose.separated.yml config --quiet
+          docker compose --profile zk-sync -f deploy/docker-compose.separated.yml config --quiet
+
+      - name: Validate frontend Nginx config
+        run: |
+          docker run --rm \
+            -v "${PWD}/frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginx:alpine \
+            sh -c "mkdir -p /var/log/cedar && echo '127.0.0.1 backend' >> /etc/hosts && nginx -t"
+
+      - name: Validate GitHub workflow and Dependabot YAML syntax
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse YAML files
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess, sys
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pyyaml"])
+          import yaml
+          files = list(pathlib.Path(".github").rglob("*.yml")) + list(pathlib.Path(".github").rglob("*.yaml"))
+          for path in sorted(files):
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              assert isinstance(data, dict), f"{path} did not parse to a mapping"
+              print(f"OK: {path}")
+          PY
+
+  weekly-security-audit:
+    name: Weekly dependency and vulnerability audit
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.5"
+          check-latest: true
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Backend govulncheck audit
+        working-directory: backend
+        run: |
+          {
+            echo "## Cedar 周度安全巡检报告"
+            echo ""
+            echo "### 1. Go 后端可达漏洞检查 (\`govulncheck\`)"
+            echo '```text'
+            go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Frontend production dependency audit
+        working-directory: frontend
+        run: |
+          npm ci
+          {
+            echo ""
+            echo "### 2. 前端生产依赖审计 (\`npm audit --omit=dev --audit-level=high\`)"
+            echo '```text'
+            if npm audit --omit=dev --audit-level=high; then
+              echo "No high or critical production vulnerabilities detected."
+            else
+              echo "WARNING: High or critical frontend vulnerabilities found above."
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
