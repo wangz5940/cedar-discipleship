@@ -101,8 +101,9 @@ watch([authenticated, () => user.value?.id, currentGroupID], (_current, previous
     void unsubscribeLearningPush().catch(() => {});
   }
 }, { immediate: true });
-function navigate(tab) {
-  setTab(tab);
+function navigate(nextTab) {
+  showMobileMoreMenu.value = false;
+  setTab(nextTab);
 }
 async function openSystemReminder(event) {
   if (event.data?.type !== 'open-learning-reminder' || !authenticated.value) return;
@@ -235,12 +236,24 @@ const resourcePrimaryCategory = computed(() => {
 const isLoggingIn = ref(false);
 const loginError = ref('');
 const showMobileMoreMenu = ref(false);
+let moreBackdropPointerDown = false;
+function onMoreBackdropPointerDown(event) {
+  moreBackdropPointerDown = event.target === event.currentTarget;
+}
+function onMoreBackdropClick(event) {
+  const shouldClose = moreBackdropPointerDown && event.target === event.currentTarget;
+  moreBackdropPointerDown = false;
+  if (shouldClose) {
+    showMobileMoreMenu.value = false;
+  }
+}
 const moreSheetDrag = useSheetDrag({
   enabled: () => typeof window !== 'undefined' && window.innerWidth < 768,
   onDismiss: () => { showMobileMoreMenu.value = false; },
 });
 const moreSheetStyle = moreSheetDrag.sheetStyle;
 watch(showMobileMoreMenu, (isOpen) => {
+  moreBackdropPointerDown = false;
   if (isOpen) moreSheetDrag.reset();
 });
 
@@ -651,7 +664,8 @@ async function refreshResources() {
       <div
         v-if="showMobileMoreMenu"
         class="cd-dialog-backdrop app-more-backdrop"
-        @click.self="showMobileMoreMenu = false"
+        @pointerdown="onMoreBackdropPointerDown"
+        @click.self="onMoreBackdropClick"
       >
         <section
           v-dialog-focus="() => { showMobileMoreMenu = false; }"

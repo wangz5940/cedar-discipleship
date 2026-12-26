@@ -15,10 +15,13 @@ const panelRef = ref(null);
 const searchInputRef = ref(null);
 
 let activeSelect = null;
+let backdropPointerDown = false;
+let touchStartInfo = null;
+let lastTouchOpenAt = 0;
 
 const sheetDrag = useSheetDrag({
   enabled: () => isMobile.value,
-  onDismiss: () => closeMenu(true),
+  onDismiss: () => closeMenu(false),
 });
 
 const showSearch = computed(() => {
@@ -195,7 +198,7 @@ const mobileSheetStyle = computed(() => {
   return sheetDrag.sheetStyle.value;
 });
 
-function chooseOption(entry) {
+function chooseOption(entry, restoreFocus = false) {
   if (!entry || entry.disabled || !activeSelect) return;
   const target = activeSelect;
   const changed = target.value !== entry.value;
@@ -205,7 +208,7 @@ function chooseOption(entry) {
     target.dispatchEvent(new Event('input', { bubbles: true }));
     target.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  closeMenu(true);
+  closeMenu(restoreFocus);
 }
 
 function isEnhanceableSelect(el) {
@@ -215,12 +218,85 @@ function isEnhanceableSelect(el) {
   return true;
 }
 
+function findEnhanceableSelect(target) {
+  if (!target) return null;
+  const el = target.tagName === 'SELECT'
+    ? target
+    : typeof target.closest === 'function'
+      ? target.closest('select')
+      : null;
+  return isEnhanceableSelect(el) ? el : null;
+}
+
+function onBackdropPointerDown(event) {
+  backdropPointerDown = event.target === event.currentTarget;
+}
+
+function onBackdropClick(event) {
+  const shouldClose = backdropPointerDown && event.target === event.currentTarget;
+  backdropPointerDown = false;
+  if (shouldClose) {
+    closeMenu(false);
+  }
+}
+
+function onDocumentTouchStart(event) {
+  if (!event.touches || event.touches.length !== 1) {
+    touchStartInfo = null;
+    return;
+  }
+  const selectEl = findEnhanceableSelect(event.target);
+  if (!selectEl) {
+    touchStartInfo = null;
+    return;
+  }
+  const touch = event.touches[0];
+  touchStartInfo = {
+    selectEl,
+    x: touch.clientX,
+    y: touch.clientY,
+  };
+}
+
+function onDocumentTouchMove(event) {
+  if (!touchStartInfo || !event.touches || !event.touches.length) return;
+  const touch = event.touches[0];
+  if (
+    Math.abs(touch.clientX - touchStartInfo.x) > 10 ||
+    Math.abs(touch.clientY - touchStartInfo.y) > 10
+  ) {
+    touchStartInfo = null;
+  }
+}
+
+function onDocumentTouchEnd(event) {
+  if (!touchStartInfo) return;
+  const { selectEl } = touchStartInfo;
+  touchStartInfo = null;
+  if (!isEnhanceableSelect(selectEl)) return;
+  if (event.cancelable) {
+    event.preventDefault();
+  }
+  lastTouchOpenAt = Date.now();
+  if (
+    typeof document !== 'undefined' &&
+    document.activeElement &&
+    document.activeElement !== document.body &&
+    typeof document.activeElement.blur === 'function'
+  ) {
+    document.activeElement.blur();
+  }
+  openForSelect(selectEl);
+}
+
 function onDocumentMouseDown(event) {
   if (event.button !== 0) return;
-  const target = event.target;
-  if (!isEnhanceableSelect(target)) return;
+  const target = findEnhanceableSelect(event.target);
+  if (!target) return;
   event.preventDefault();
-  target.focus?.();
+  if (Date.now() - lastTouchOpenAt < 450) {
+    return;
+  }
   if (open.value && activeSelect === target) {
     closeMenu(false);
     return;
@@ -229,10 +305,13 @@ function onDocumentMouseDown(event) {
 }
 
 function onDocumentClick(event) {
-  const target = event.target;
-  if (!isEnhanceableSelect(target)) return;
-  // Prevent native picker on touch devices where mousedown may not fire first
+  const target = findEnhanceableSelect(event.target);
+  if (!target) return;
+  // Prevent native picker on touch/label activation where mousedown did not target <select>
   event.preventDefault();
+  if (Date.now() - lastTouchOpenAt < 450) {
+    return;
+  }
   if (!open.value || activeSelect !== target) {
     openForSelect(target);
   }
@@ -259,7 +338,7 @@ function onDocumentKeyDown(event) {
       const entry = filteredItems.value[highlightedIndex.value];
       if (entry && entry.kind === 'option' && !entry.disabled) {
         event.preventDefault();
-        chooseOption(entry);
+        chooseOption(entry, true);
       }
     }
     return;
@@ -280,6 +359,9 @@ function onViewportChange() {
 
 onMounted(() => {
   if (typeof document === 'undefined') return;
+  document.addEventListener('touchstart', onDocumentTouchStart, { capture: true, passive: true });
+  document.addEventListener('touchmove', onDocumentTouchMove, { capture: true, passive: true });
+  document.addEventListener('touchend', onDocumentTouchEnd, { capture: true, passive: false });
   document.addEventListener('mousedown', onDocumentMouseDown, true);
   document.addEventListener('click', onDocumentClick, true);
   document.addEventListener('keydown', onDocumentKeyDown, true);
@@ -288,6 +370,9 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (typeof document === 'undefined') return;
+  document.removeEventListener('touchstart', onDocumentTouchStart, true);
+  document.removeEventListener('touchmove', onDocumentTouchMove, true);
+  document.removeEventListener('touchend', onDocumentTouchEnd, true);
   document.removeEventListener('mousedown', onDocumentMouseDown, true);
   document.removeEventListener('click', onDocumentClick, true);
   document.removeEventListener('keydown', onDocumentKeyDown, true);
@@ -304,7 +389,8 @@ defineExpose({ openForSelect, closeMenu, chooseOption, open, filteredItems });
         v-if="open"
         class="ios27-select-backdrop"
         :class="{ 'is-mobile': isMobile }"
-        @pointerdown.self="closeMenu(true)"
+        @pointerdown="onBackdropPointerDown"
+        @click.self="onBackdropClick"
       >
         <section
           ref="panelRef"
@@ -338,7 +424,7 @@ defineExpose({ openForSelect, closeMenu, chooseOption, open, filteredItems });
               type="button"
               class="ios27-select-close"
               aria-label="关闭选项菜单"
-              @click="closeMenu(true)"
+              @click="closeMenu(false)"
             >
               <X :size="18" />
             </button>
@@ -384,7 +470,7 @@ defineExpose({ openForSelect, closeMenu, chooseOption, open, filteredItems });
           </div>
 
           <footer v-if="isMobile" class="ios27-select-footer">
-            <button type="button" class="ios27-select-cancel" @click="closeMenu(true)">
+            <button type="button" class="ios27-select-cancel" @click="closeMenu(false)">
               取消
             </button>
           </footer>
