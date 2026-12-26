@@ -97,4 +97,21 @@ describe('stacked card gestures', () => {
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(position.value).toBe(0);
   });
+
+  it('catches NotFoundError from setPointerCapture and auto-clears suppressClick if no click follows touch drag', () => {
+    vi.useFakeTimers();
+    const { gesture, event, stage } = setup();
+    stage.setPointerCapture = vi.fn(() => {
+      throw new DOMException('No active pointer', 'NotFoundError');
+    });
+    gesture.start(event(300));
+    expect(() => gesture.move(event(140))).not.toThrow();
+    expect(() => gesture.end(event(140, { type: 'pointerup' }))).not.toThrow();
+
+    vi.advanceTimersByTime(350);
+    const laterKeyboardClick = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    gesture.click(laterKeyboardClick);
+    expect(laterKeyboardClick.preventDefault).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });

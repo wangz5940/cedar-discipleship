@@ -24,9 +24,23 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
+let backdropPointerDown = false;
+
 function close(reason) {
   if (!props.dismissible) return;
   emit('close', reason);
+}
+
+function onBackdropPointerDown(event) {
+  backdropPointerDown = event.target === event.currentTarget;
+}
+
+function onBackdropClick(event) {
+  const shouldClose = backdropPointerDown && event.target === event.currentTarget;
+  backdropPointerDown = false;
+  if (shouldClose) {
+    close('backdrop');
+  }
 }
 
 const isMobileSheetPanel = computed(() => {
@@ -50,6 +64,7 @@ const sheetDrag = useSheetDrag({
 const sheetStyle = sheetDrag.sheetStyle;
 
 watch(() => props.open, (isOpen) => {
+  backdropPointerDown = false;
   if (isOpen) sheetDrag.reset();
 });
 </script>
@@ -61,7 +76,8 @@ watch(() => props.open, (isOpen) => {
         v-if="open"
         class="app-overlay"
         :class="[`app-overlay--${variant}`, { 'app-overlay--mobile-sheet': isMobileSheetPanel }]"
-        @pointerdown.self="close('backdrop')"
+        @pointerdown="onBackdropPointerDown"
+        @click.self="onBackdropClick"
       >
         <section
           v-dialog-focus="() => close('escape')"

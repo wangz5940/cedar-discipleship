@@ -40,7 +40,11 @@ export function useSheetDrag({
     velocityY = 0;
     dragging.value = true;
     dismissing.value = false;
-    event.currentTarget?.setPointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic or already-ended pointers (prevents NotFoundError).
+    }
   }
 
   function onPointerMove(event) {
@@ -64,8 +68,12 @@ export function useSheetDrag({
   function onPointerEnd(event) {
     if (!dragging.value || event.pointerId !== pointerId) return;
     const currentTarget = event.currentTarget;
-    if (currentTarget?.hasPointerCapture?.(event.pointerId)) {
-      currentTarget.releasePointerCapture(event.pointerId);
+    try {
+      if (currentTarget?.hasPointerCapture?.(event.pointerId)) {
+        currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore stale pointer capture release errors.
     }
     const cancelled = event.type === 'pointercancel';
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -76,9 +84,17 @@ export function useSheetDrag({
     pointerId = null;
 
     if (shouldClose) {
-      // Keep dragY intact while Vue's leave transition animates smoothly out to 100%,
-      // avoiding a 1-frame snap-back jump to translateY(0).
+      // Keep dragY intact and smoothly transition panel directly from current dragY
+      // out to 100%, even when v-if unmounts the outer backdrop in the same tick.
       dismissing.value = true;
+      const panelEl = typeof currentTarget?.closest === 'function'
+        ? currentTarget.closest('[role="dialog"], [role="listbox"], .cd-dialog, .app-overlay__panel, .ios27-select-menu')
+        : null;
+      if (panelEl && panelEl.style) {
+        panelEl.style.transition = '';
+        void panelEl.offsetHeight;
+        panelEl.style.transform = 'translate3d(0, 100%, 0)';
+      }
       onDismiss?.();
       return;
     }
@@ -88,7 +104,13 @@ export function useSheetDrag({
   }
 
   const sheetStyle = computed(() => {
-    if (!enabled() || !dragging.value) return {};
+    if (!enabled()) return {};
+    if (dismissing.value) {
+      return {
+        transform: 'translate3d(0, 100%, 0)',
+      };
+    }
+    if (!dragging.value) return {};
     return {
       transform: `translate3d(0, ${dragY.value.toFixed(1)}px, 0)`,
       transition: 'none',

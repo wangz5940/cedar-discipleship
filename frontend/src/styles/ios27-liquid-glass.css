@@ -764,12 +764,24 @@ body {
 /* Kit 27.0.2 Sheet Grabber: 58x4px @ top 5px */
 .ios27-select-grabber,
 .ios27-sheet-grabber {
+  position: relative;
   width: 58px;
   height: 4px;
   border-radius: 9999px;
   background: var(--cd-border-strong);
   margin: 5px auto 6px;
   flex-shrink: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.ios27-select-grabber::after,
+.ios27-sheet-grabber::after {
+  content: '';
+  position: absolute;
+  inset: -10px -24px;
 }
 
 .ios27-select-header {
@@ -1383,7 +1395,7 @@ body {
     border-radius: 9999px;
     border-top: 0;
     column-gap: 0;
-    touch-action: pan-y;
+    touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     background: var(--cedar-ios27-tab-capsule-bg);
@@ -1475,6 +1487,14 @@ body {
   }
 
   /* Mobile Bottom Sheets: 38px Top Radius + 58x4px Grabber */
+  .ios27-select-menu.is-mobile .ios27-select-header,
+  .app-more-dialog .cd-dialog-head,
+  .app-overlay--mobile-sheet .app-overlay__header {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
   .cd-dialog-backdrop,
   .app-overlay:has(.date-calendar),
   .app-overlay:has(.group-switcher-dialog) {

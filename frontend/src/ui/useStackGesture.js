@@ -8,12 +8,14 @@ export function useStackGesture({ position, count, cardSelector, onCommit }) {
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   let frame = 0;
   let timer = 0;
+  let suppressTimer = 0;
   let gesture = null;
   let suppressClick = false;
 
   const stop = () => {
     if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
     clearTimeout(timer);
+    clearTimeout(suppressTimer);
     animating.value = false;
   };
 
@@ -54,6 +56,7 @@ export function useStackGesture({ position, count, cardSelector, onCommit }) {
   }
 
   function start(event) {
+    clearTimeout(suppressTimer);
     suppressClick = false;
     if (count() < 2 || !event.isPrimary || event.button > 0
       || !event.target.closest(cardSelector)
@@ -82,7 +85,11 @@ export function useStackGesture({ position, count, cardSelector, onCommit }) {
       }
       dragging.value = true;
       suppressClick = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try {
+        event.currentTarget?.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Ignore synthetic or ended pointers.
+      }
     }
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const dt = Math.max(1, now - gesture.time);
@@ -112,7 +119,19 @@ export function useStackGesture({ position, count, cardSelector, onCommit }) {
       ? Math.max(-0.42, Math.min(0.42, previous.velocity * 85))
       : 0;
     snap(Math.round(position.value + momentum), recent ? previous.velocity : 0);
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    try {
+      if (event.currentTarget?.hasPointerCapture?.(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore stale pointer capture release errors.
+    }
+    if (suppressClick) {
+      clearTimeout(suppressTimer);
+      suppressTimer = setTimeout(() => {
+        suppressClick = false;
+      }, 320);
+    }
   }
 
   function wheel(event) {
@@ -136,6 +155,7 @@ export function useStackGesture({ position, count, cardSelector, onCommit }) {
 
   function click(event) {
     if (!suppressClick) return;
+    clearTimeout(suppressTimer);
     suppressClick = false;
     event.preventDefault();
     event.stopPropagation();

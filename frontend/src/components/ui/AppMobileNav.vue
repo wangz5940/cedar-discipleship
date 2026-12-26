@@ -45,14 +45,24 @@ let resizeObserver = null;
 let activePointerId = null;
 let didScrub = false;
 let suppressClick = false;
+let suppressClickTimer = null;
 let pointerStartX = 0;
 let pointerStartY = 0;
 let minLensX = 0;
 let maxLensX = 0;
 
+function clearSuppressClickTimer() {
+  if (suppressClickTimer !== null) {
+    clearTimeout(suppressClickTimer);
+    suppressClickTimer = null;
+  }
+}
+
 function setButtonRef(el, idx) {
   if (el) {
     buttonRefs.value[idx] = el;
+  } else {
+    buttonRefs.value[idx] = null;
   }
 }
 
@@ -198,6 +208,7 @@ function handlePointerDown(event) {
   if (event.isPrimary === false) return;
   const nav = navRef.value;
   if (!nav) return;
+  clearSuppressClickTimer();
   suppressClick = false;
   activePointerId = event.pointerId;
   didScrub = false;
@@ -220,7 +231,11 @@ function handlePointerMove(event) {
     didScrub = true;
     isScrubbing.value = true;
     suppressClick = true;
-    nav.setPointerCapture?.(event.pointerId);
+    try {
+      nav.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic or ended pointers.
+    }
   }
 
   const navRect = nav.getBoundingClientRect();
@@ -252,8 +267,20 @@ function handlePointerEnd(event) {
   isScrubbing.value = false;
   scrubSlotIndex.value = -1;
 
-  if (nav?.hasPointerCapture?.(event.pointerId)) {
-    nav.releasePointerCapture(event.pointerId);
+  try {
+    if (nav?.hasPointerCapture?.(event.pointerId)) {
+      nav.releasePointerCapture(event.pointerId);
+    }
+  } catch {
+    // Ignore stale pointer capture release errors.
+  }
+
+  if (suppressClick) {
+    clearSuppressClickTimer();
+    suppressClickTimer = setTimeout(() => {
+      suppressClick = false;
+      suppressClickTimer = null;
+    }, 320);
   }
 
   if (wasScrubbing && !cancelled) {
@@ -261,7 +288,7 @@ function handlePointerEnd(event) {
       emit('more');
     } else if (finalSlot >= 0 && finalSlot < visibleItems.value.length) {
       const targetItem = visibleItems.value[finalSlot];
-      if (targetItem && targetItem[0] !== props.tab) {
+      if (targetItem && (targetItem[0] !== props.tab || props.moreOpen)) {
         emit('navigate', targetItem[0]);
       }
     }
@@ -273,6 +300,7 @@ function handlePointerEnd(event) {
 
 function handleClickCapture(event) {
   if (!suppressClick) return;
+  clearSuppressClickTimer();
   suppressClick = false;
   event.preventDefault();
   event.stopPropagation();
@@ -283,7 +311,17 @@ function onWindowResize() {
 }
 
 watch(
-  [activeSlotIndex, () => visibleItems.value.length],
+  () => visibleItems.value.length,
+  () => {
+    buttonRefs.value.length = visibleItems.value.length + 1;
+    if (!isScrubbing.value) {
+      nextTick(() => measureTabs(true));
+    }
+  }
+);
+
+watch(
+  activeSlotIndex,
   () => {
     if (!isScrubbing.value) {
       nextTick(() => measureTabs(false));
@@ -304,6 +342,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  clearSuppressClickTimer();
   if (rafId !== null && typeof cancelAnimationFrame === 'function') {
     cancelAnimationFrame(rafId);
   }
